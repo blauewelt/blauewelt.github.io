@@ -1,11 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "io.github.blauewelt.fairli",
       "sha256_cert_fingerprints": [
-        "PLATZHALTER-BEIM-ERSTEN-PLAY-UPLOAD-ERSETZEN"
+        "F5:A0:D3:27:48:81:0F:D4:2F:A7:69:93:E5:F9:C5:D8:91:DD:6A:3C:29:BB:1A:59:73:9B:86:75:19:8E:E2:99"
       ]
     }
   }
