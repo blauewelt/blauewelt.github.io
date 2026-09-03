@@ -1,0 +1,182 @@
+[
+  {
+    "slide": 22,
+    "where": "Slide text: chart legend ('Teal = Tier 1 (H, M, L, VL); purple = Tier 2 (HL, ML, LN)') and speaker-note TERMS ('Tier 1 (H, M, L, VL) are run by every model; Tier 2 are optional')",
+    "claim": "CMIP7 ScenarioMIP Tier 1 = H, M, L, VL; Tier 2 = HL, ML, LN",
+    "verdict": "corrected",
+    "correction": "Table 1 of the published ScenarioMIP-CMIP7 paper (van Vuuren et al., GMD 19, 2627, 2026) lists ALL SEVEN emission-driven scenarios (H, HL, M, ML, L, VL, LN) as Tier 1; the only Tier 2 experiments are the concentration-driven variants HC (scen7-h) and LC (scen7-l). The text states 'for models that want to run ScenarioMIP in concentration mode ... Tier 1 will include all 7 scenarios' and that the Medium concentration-driven run (MC) is also Tier 1. The teal/purple colouring and the notes should be changed (e.g. colour by scenario group instead), or replaced by the Dunne et al. 2025 Fast-Track running-order guidance ('H and VLLO [=VL] first').",
+    "source": "https://gmd.copernicus.org/articles/19/2627/2026/gmd-19-2627-2026.pdf",
+    "severity": "high"
+  },
+  {
+    "slide": 22,
+    "where": "Slide text, 'The hot-model problem' box; also source line 'Nature d41586-022-01192-2'",
+    "claim": "Hausfather, Marvel, Schmidt, Nijsse & Zelinka (Nature 2022)",
+    "verdict": "corrected",
+    "correction": "The author list of 'Climate simulations: recognize the hot model problem' (Nature 605, 26–29, 4 May 2022) is Hausfather, Marvel, Schmidt, Nielsen-Gammon & Zelinka. 'Nijsse' (author of the 2020 ESD emergent-constraint TCR paper) is not a co-author.",
+    "source": "https://www.nature.com/articles/d41586-022-01192-2",
+    "severity": "medium"
+  },
+  {
+    "slide": 22,
+    "where": "Slide text 'What changed vs CMIP6' box (quotation marks) and KEY POINT",
+    "claim": "\"a future that avoids any overshoot of 1.5 °C is no longer considered plausible\" (presented as a direct quote)",
+    "verdict": "corrected",
+    "correction": "This sentence does not appear verbatim in the GMD paper, the WCRP explainer or the Carbon Brief explainer. The GMD paper says 'At this point of time, some overshoot of the 1.5 °C seems unavoidable (Reisinger et al., 2025)'; the WCRP explainer says 'There are no longer any plausible scenarios that remain below 1.5°C' and that 'even the lowest scenario is expected to overshoot the 1.5°C goal by at least 0.2 to 0.3°C'. Either remove the quotation marks (paraphrase) or use one of these verbatim sentences with attribution.",
+    "source": "https://wcrp-cmip.org/explainer-scenarios-for-cmip7/",
+    "severity": "medium"
+  },
+  {
+    "slide": 23,
+    "where": "Slide text, camp 1 (Mauritsen) card; speaker-note POINTS ('energy imbalance growing twice as fast as models predict')",
+    "claim": "EEI 0.6 → 1.8 W m⁻² (mid-2000s → 2023), trend twice what models predict",
+    "verdict": "nuance",
+    "correction": "The paper (Mauritsen et al., AGU Advances 2025, doi 10.1029/2024AV001636) states EEI is 'reaching 1.8 Wm−2 in 2023—or twice that predicted by climate models', 'after having more than doubled within just two decades', with a CERES 2001–2024 trend of 0.45 W m⁻² per decade. The 'twice' in the abstract refers to the 2023 LEVEL relative to model expectation, not explicitly to the trend; and no '0.6 W m⁻² in the mid-2000s' value appears in the text (the 0.45/decade trend over ~two decades implies a start near 0.9, i.e. 'more than doubled'). Suggest: 'EEI more than doubled in two decades to 1.8 W m⁻² in 2023 — twice what models predict; trend 0.45 W m⁻²/decade'.",
+    "source": "https://pure.mpg.de/rest/items/item_3655336_1/component/file_3655353/content",
+    "severity": "medium"
+  },
+  {
+    "slide": 20,
+    "where": "Table row 1, 'Typical uncertainty / status'",
+    "claim": "AR6 very-likely range ≈ ±0.7–1.2 °C per scenario by 2081–2100",
+    "verdict": "nuance",
+    "correction": "AR6 WGI Table SPM.1 very-likely ranges for 2081–2100 are SSP1-1.9 1.0–1.8 (±0.4), SSP1-2.6 1.3–2.4 (±0.55), SSP2-4.5 2.1–3.5 (±0.7), SSP3-7.0 2.8–4.6 (±0.9), SSP5-8.5 3.3–5.7 (±1.2). '±0.7–1.2' only covers the three higher scenarios; '≈ ±0.4–1.2 °C depending on scenario' is accurate.",
+    "source": "https://www.carbonbrief.org/in-depth-qa-the-ipccs-sixth-assessment-report-on-climate-science",
+    "severity": "low"
+  },
+  {
+    "slide": 23,
+    "where": "Slide text, camp 2 (Hausfather) card",
+    "claim": "within CMIP6 SSP2-4.5 expectations (0.24–0.29 °C/decade)",
+    "verdict": "nuance",
+    "correction": "In the Climate Brink post (30 Jun 2025) 0.24 °C/decade (range 0.17–0.34) is the IPCC AR6 assessed near-term rate and 0.29 °C/decade (0.2–0.4) is the raw CMIP6 SSP2-4.5 ensemble; the observed 1970–2024 rate is ~0.2. Wording should say 'IPCC-assessed 0.24 / CMIP6 ensemble 0.29 °C/decade' rather than attributing both to CMIP6.",
+    "source": "https://www.theclimatebrink.com/p/the-great-acceleration-debate",
+    "severity": "low"
+  },
+  {
+    "slide": 23,
+    "where": "Slide text, camp 3 (Bugajski) card; slide 25 row 5 'Changepoint / trend statistics (... Bugajski 2026)'",
+    "claim": "Bayesian spatio-temporal changepoints",
+    "verdict": "nuance",
+    "correction": "Bugajski, Pedersen & Vera-Valdés (arXiv 2606.18806) use 'a Bayesian hierarchical spatio-temporal model with structured spatial dependence' estimating a quadratic (acceleration) trend per grid cell — not a changepoint model. Their numbers (cells with >90 % posterior probability of positive acceleration rising from 13.6 % for 1970–1990 to 39.7 % for 1970–2026; 'spatial aggregation can delay detection') are confirmed. Suggest 'Bayesian spatio-temporal acceleration (quadratic-trend) model'.",
+    "source": "https://arxiv.org/html/2606.18806v1",
+    "severity": "low"
+  },
+  {
+    "slide": 23,
+    "where": "Slide text, 'Earth 2 angle' box",
+    "claim": "Autocorrelated noise makes a 40 % rate change undetectable in the global mean for 15+ years",
+    "verdict": "nuance",
+    "correction": "Beaulieu et al. (Commun. Earth Environ. 2024) state that a ≥55 % increase would be needed for detection now, that 'a change in the warming rate on the order of 35% around 2010 becomes detectable circa 2035', and that ~39 % becomes detectable by 2040. So a ~35–40 % increase starting in 2010 is undetectable for roughly 25–30 years, not '15+'. '15+' is not wrong as a lower bound but understates the paper's finding.",
+    "source": "https://www.nature.com/articles/s43247-024-01711-1",
+    "severity": "low"
+  },
+  {
+    "slide": 25,
+    "where": "Table row 3 (Fernandez & Barnes)",
+    "claim": "select analogs from >465 CMIP6 simulations",
+    "verdict": "nuance",
+    "correction": "The library is 284 historical+SSP simulations plus 181 historical-only simulations from 29 CMIP6 models = 465 simulations exactly (the '>100,000 annual states' figure is confirmed). Write '465', not '>465'.",
+    "source": "https://arxiv.org/html/2502.17583v2",
+    "severity": "low"
+  },
+  {
+    "slide": 25,
+    "where": "Table row 6 ('ML post-processing of DCPP hindcasts (npj 2026 Eurasia; ERC 2026 \"warming jump\")')",
+    "claim": "Both papers are deep-learning post-processing of initialized (DCPP) forecasts, both 2026",
+    "verdict": "nuance",
+    "correction": "The npj Clim. Atmos. Sci. paper (Chen et al., 9:77, 16 Feb 2026, GRUBA model) IS post-processing of CMIP6 DCPP hindcasts for Eurasian SAT (ACC −0.23 → 0.83). The 'warming jump' paper (Gordon & Diffenbaugh, 'Machine learning predictions of summertime warming jumps on decadal timescales', Environ. Res.: Climate, doi 10.1088/2752-5295/ae488c; EarthArXiv preprint dated 28 Sep 2025) trains a CNN on CMIP6 historical/scenario simulations, not on initialized hindcasts, and its publication year could not be confirmed as 2026. Suggest moving it out of the 'post-processing of DCPP hindcasts' row or relabelling the row.",
+    "source": "https://eartharxiv.org/repository/view/10369/",
+    "severity": "low"
+  },
+  {
+    "slide": 25,
+    "where": "Table row 4 (Diffenbaugh & Barnes) and speaker notes",
+    "claim": "2 °C ~2050–2054",
+    "verdict": "nuance",
+    "correction": "PNAS 120(6) e2207183120: 2 °C central estimates are 2050 (High, ±1σ 2043–2058), 2049 (Intermediate, 2043–2055), 2054 (Low, 2044–2065); 1.5 °C: 2035 (High), 2033 (Intermediate), 2033 (Low). '~2049–2054' would be exact; the 1.5 °C figures and the 'substantial probability of exceeding 2 °C even in the Low scenario' quote are confirmed.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9963891/",
+    "severity": "low"
+  },
+  {
+    "slide": 21,
+    "where": "Table row '2100 warming, policy-based' (CAT)",
+    "claim": "CAT (Nov 2025): pledges & targets 2.2 °C (1.8–2.8)",
+    "verdict": "unverified",
+    "correction": "CAT (13 Nov 2025) confirms 2.2 °C for 'pledges & targets' and 2.6 °C for current policies/2030–2035 NDCs, and 1.9 °C optimistic; but the explicit range '1.8–2.8' could not be confirmed on the CAT emissions-pathways or thermometer pages (which quote a '15 % chance of staying below 2 °C (at 1.8 °C)' and a 66 %-likely upper bound). Drop the range or cite the CAT graphic that gives it.",
+    "source": "https://climateactiontracker.org/global/cat-thermometer/",
+    "severity": "low"
+  },
+  {
+    "slide": 21,
+    "where": "Subtitle and speaker-note TERM 'ERA5 vs multi-dataset means'",
+    "claim": "Multi-dataset means run 0.03–0.1 °C cooler than ERA5 because of baseline and ocean-dataset choices, not method (notes: '~0.05–0.1 °C ... mainly because of baseline choices')",
+    "verdict": "nuance",
+    "correction": "Magnitudes are consistent with the sources (2024: ERA5 1.60 vs IGCC 1.51; 2025: ERA5 1.47 vs WMO 1.44 / IGCC 1.39). Berkeley Earth's 2025 report attributes the spread primarily to the choice of SST product (ERSST vs HadSST bias corrections, differences >0.1 °C in total warming) rather than to 'baseline choices'; the slide and the notes also disagree with each other (0.03–0.1 vs 0.05–0.1). Harmonise and lead with 'ocean-dataset and baseline choices'.",
+    "source": "https://berkeleyearth.org/global-temperature-report-for-2025/",
+    "severity": "low"
+  },
+  {
+    "slide": 21,
+    "where": "Tile '1.44 ± 0.13 °C' (2025, WMO)",
+    "claim": "2025 = 1.44 ± 0.13 °C (WMO 8-dataset mean)",
+    "verdict": "nuance",
+    "correction": "Confirmed in the WMO press release of 14 Jan 2026. Note that the WMO State of the Global Climate 2025 (23 Mar 2026) rounds this to 'about 1.43 °C'; if the March report is cited as the source, use 1.43.",
+    "source": "https://wmo.int/news/media-centre/wmo-confirms-2025-was-one-of-warmest-years-record",
+    "severity": "low"
+  },
+  {
+    "slide": 21,
+    "where": "Table row 'Institutional clock' and slide 22 'first Tier-1 output mid-2026'",
+    "claim": "CMIP7 Fast Track Tier-1 runs from mid-2026 / first Tier-1 output mid-2026",
+    "verdict": "nuance",
+    "correction": "The ScenarioMIP paper says ESM simulations 'are planned to start in spring 2026 for some scenarios and be completed about three months later'; Carbon Brief (Sep 2026) says 'the first model runs took place in spring 2026 and initial results are expected later this year'. Neither the WCRP Fast Track page nor the REF paper gives a delivery date. 'Runs began spring 2026; first output expected late 2026' is the safer wording.",
+    "source": "https://www.carbonbrief.org/explainer-the-cmip7-emissions-scenarios-and-how-they-explore-future-climate-change",
+    "severity": "low"
+  },
+  {
+    "slide": 24,
+    "where": "Slide text 'Earth 2 angle' and speaker-note POINTS",
+    "claim": "Samudra-class emulators reproduce OHC trends when forced by atmospheric fields (though damped 20–50 %)",
+    "verdict": "nuance",
+    "correction": "The Samudra paper (Dheeshjith et al., arXiv 2412.03795) says the emulator 'struggles to capture the correct magnitude of the forcing trends and simultaneously remain stable' and 'underestimate[s] trends by 20 % to 50 % relative to OM4' over an 8-year test; it is forced with JRA55-do atmospheric reanalysis (OMIP-2). 'Reproduce' overstates; 'captures the sign but underestimates OHC trends by 20–50 %' is faithful.",
+    "source": "https://arxiv.org/html/2412.03795",
+    "severity": "low"
+  },
+  {
+    "slide": 24,
+    "where": "Tile '21.1 °C' caption",
+    "claim": "2023–2026 are the four warmest years at the ocean surface",
+    "verdict": "nuance",
+    "correction": "Mongabay/C3S (Aug 2026) says 'the last four years have been the hottest on record for global ocean sea surface temperatures' and WMO (12 Aug 2026) says the past four Julys (2023–2026) hold the top four spots; 2026 is not yet complete, so phrase as 'on course to be' or 'the past four years'.",
+    "source": "https://news.mongabay.com/short-article/2026/08/global-sea-surface-temperatures-reach-a-record-high-again/",
+    "severity": "low"
+  },
+  {
+    "slide": 21,
+    "where": "Tile '21.1 °C' and source line",
+    "claim": "record daily extrapolar SST on 22 Aug 2026, beating Mar 2024 (C3S)",
+    "verdict": "nuance",
+    "correction": "Confirmed via Mongabay reporting of C3S data (21.1 °C on 22 Aug 2026 vs 21.09 °C in Mar 2024); the primary C3S page for the August record was not fetched in this check, and the July 2026 C3S bulletin only reports 21.05 °C on 31 July ('0.04 °C below the record'). Cite the C3S August bulletin/Climate Pulse rather than 'C3S/Mongabay'.",
+    "source": "https://climate.copernicus.eu/surface-air-temperature-july-2026",
+    "severity": "low"
+  },
+  {
+    "slide": 20,
+    "where": "Speaker-note TERM ''Hot models''",
+    "claim": "screening or weighting them out is now standard",
+    "verdict": "nuance",
+    "correction": "Hausfather et al. (2022) recommend weighting by consistency with assessed TCR and reporting by global-warming level, and AR6 used observationally constrained projections; but 'now standard' is an opinion, not a documented fact — many CMIP6-based studies still use unweighted ensembles. Suggest 'increasingly common / recommended'.",
+    "source": "https://www.nature.com/articles/d41586-022-01192-2",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "60",
+    "source": "",
+    "severity": "low"
+  }
+]

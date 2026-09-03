@@ -1,0 +1,2639 @@
+[
+ {
+  "n": 1,
+  "takeaway": "This deck is a map of how people try to predict the climate system today — from tomorrow's weather to the year 2100 — and where a new kind of model (the one the Earth 2 project is building) would fit.",
+  "terms": [
+   [
+    "Climate prediction vs weather prediction",
+    "Weather prediction asks what the atmosphere does over the next hours to weeks. Climate prediction asks about averages and slow parts of the system over months to centuries: mean temperature, ocean currents, how much carbon the ocean absorbs. The two use overlapping tools but different time scales."
+   ],
+   [
+    "Representation model",
+    "A machine-learning model whose job is not to make one specific forecast but to compress raw data (satellite images, ocean measurements, weather fields) into a compact numerical summary — an embedding — that many downstream tasks can then reuse. Think of it as learning a good general-purpose description of the Earth's state."
+   ],
+   [
+    "AMOC",
+    "Atlantic Meridional Overturning Circulation: the large-scale Atlantic current system that carries warm surface water north (the Gulf Stream is part of it) and cold deep water south. It moves a lot of heat, and whether it will weaken or collapse is one of the big open questions."
+   ],
+   [
+    "Ocean carbon sink",
+    "The ocean absorbs roughly a quarter to 30 % of the CO₂ humans emit each year. The sink is the size of that absorption; if it shrinks, more CO₂ stays in the air."
+   ],
+   [
+    "Ocean biosphere",
+    "The living part of the ocean: plankton, the nutrients and oxygen they depend on, fish. Predicting it means predicting things like chlorophyll (a proxy for plankton), oxygen levels and ocean acidity."
+   ]
+  ],
+  "points": [
+   "Everything here was compiled on 1 September 2026 from primary sources — the actual papers, model cards and agency reports — and the numbers are traceable to the two source slides at the end.",
+   "Sections A–H go from the fastest time scale (days) to the slowest (centuries), then close with what all of it means for a representation model that includes the ocean interior.",
+   "Amber boxes throughout mark the ‘Earth 2 angle’: where a learned, reusable description of the ocean interior would change what is possible."
+  ]
+ },
+ {
+  "n": 2,
+  "takeaway": "Six concrete questions organise the deck; every system is described with the same six facts so they can be compared.",
+  "terms": [
+   [
+    "Architecture (GNN / ViT / SFNO / diffusion / hybrid)",
+    "The internal design of a neural network. GNN = graph neural network (works on points connected by edges, good for the sphere). ViT = vision transformer (treats the globe as image patches). SFNO = spherical Fourier neural operator (works in frequency space on the sphere). Diffusion = a generative model that produces samples by removing noise step by step. Hybrid = a classical physics simulator with learned parts inside."
+   ],
+   [
+    "Training data: reanalysis / simulator / observations",
+    "Three sources a model can learn from. Reanalysis = a best reconstruction of past weather made by blending observations with a physics model (ERA5 is the famous one). Simulator output = data produced by running a physics model (e.g. a climate model). Observations = raw measurements from satellites, buoys, floats."
+   ],
+   [
+    "Prognostic variables",
+    "The quantities a model actually predicts forward in time (as opposed to inputs it merely reads). If the ocean interior is not prognostic, the model cannot tell you what happens below the surface."
+   ],
+   [
+    "Ocean interior",
+    "Everything below the sea surface — temperature, salinity and currents at depth. Much harder to observe than the surface and where most heat and carbon storage happens."
+   ],
+   [
+    "Horizon / lead time",
+    "How far ahead a forecast reaches (10 days, 6 weeks, 10 years)."
+   ],
+   [
+    "Probabilistic",
+    "A forecast that gives a range of possible outcomes with probabilities rather than a single answer."
+   ],
+   [
+    "Open weights",
+    "The trained model parameters are published so anyone can run the model."
+   ]
+  ],
+  "points": [
+   "Q1 is about the whole coupled system (air, sea, ice); Q2–Q5 are the four slow-system questions; Q6 is about the building blocks.",
+   "The honesty rule: numbers come from primary sources fetched that day; anything unverifiable was hedged or dropped, and company claims are labelled as such."
+  ]
+ },
+ {
+  "n": 3,
+  "takeaway": "Machine learning now leads at short horizons and at the surface; physics-based models still own the ocean interior and the century-scale questions — and some cells have nothing credible at all.",
+  "terms": [
+   [
+    "Physics-based model (‘physics model’)",
+    "A simulator that steps the equations of fluid motion, heat and moisture forward in time on a 3-D grid — the traditional way weather and climate are predicted. Examples: ECMWF's IFS for weather, CMIP climate models. Slow but grounded in known physics."
+   ],
+   [
+    "Operational",
+    "Running in a national weather centre on a schedule, feeding real forecasts to users — as opposed to a research prototype."
+   ],
+   [
+    "Parity",
+    "Roughly equal skill to the best physics-based system."
+   ],
+   [
+    "S2S (sub-seasonal to seasonal)",
+    "Forecasts for weeks 3–6 and out to a season: too far for classic weather prediction, too near for climate projection. Skill here mostly comes from slow parts of the system such as the ocean."
+   ],
+   [
+    "MJO",
+    "Madden–Julian Oscillation: a pulse of tropical rain and cloud that travels eastward around the globe every 30–60 days; the main source of predictability at 2–6 weeks."
+   ],
+   [
+    "ENSO / El Niño",
+    "El Niño–Southern Oscillation: the Pacific warming/cooling cycle that shifts global weather for a year or more; the single most predictable climate signal."
+   ],
+   [
+    "Emulator",
+    "A machine-learning model trained to imitate a slow physics simulator, so you can run it thousands of times faster."
+   ],
+   [
+    "ACC (anomaly correlation)",
+    "A standard skill score between −1 and 1: how well the forecast's pattern of departures-from-normal matches reality. By convention, below about 0.6 is called ‘not useful’ for deterministic pattern skill."
+   ],
+   [
+    "OHC",
+    "Ocean heat content: the total heat stored in a layer of ocean, usually the top 2 000 m."
+   ],
+   [
+    "DCPP / decadal prediction",
+    "Forecasts 1–10 years ahead made by starting a climate model from today's observed ocean state (DCPP is the coordinated experiment doing this)."
+   ],
+   [
+    "CMIP6, SSP1-2.6, SSP5-8.5",
+    "CMIP6 = the sixth round of the international climate-model comparison project; SSPs are standard future emission scenarios, 1-2.6 being low emissions and 5-8.5 very high."
+   ],
+   [
+    "GtC/yr",
+    "Billions of tonnes of carbon per year, the unit for the ocean sink."
+   ],
+   [
+    "Sv (sverdrup)",
+    "One million cubic metres of water per second — the unit for ocean currents like the AMOC."
+   ],
+   [
+    "BGC",
+    "Biogeochemistry: the chemistry and biology of the ocean (nutrients, oxygen, carbon, plankton)."
+   ],
+   [
+    "Chl, NPP, MHW",
+    "Chlorophyll (plankton proxy visible from satellites), net primary production (how much carbon plankton fix), marine heatwave."
+   ]
+  ],
+  "points": [
+   "Read across a row to see how skill decays with horizon; read down a column to see which spheres lag.",
+   "The ‘Ocean interior’ row is the striking one: amber (nothing credible) in two of four cells and grey elsewhere — this is the gap Earth 2 targets.",
+   "The bottom-right cells (multi-decadal) are physics-only everywhere: no machine-learning model produces a century-scale projection you would quote."
+  ]
+ },
+ {
+  "n": 4,
+  "takeaway": "It is no longer ‘physics versus machine learning’: most 2026 systems combine them, and the seven families differ mainly in what they learn from and what they are good at.",
+  "terms": [
+   [
+    "NWP",
+    "Numerical weather prediction: the physics-based approach to weather forecasting."
+   ],
+   [
+    "ESM",
+    "Earth system model: a climate model that includes not just air and ocean but also ice, land, vegetation and the carbon cycle."
+   ],
+   [
+    "GOBM",
+    "Global ocean biogeochemistry model: a physics model of the ocean with the chemistry and plankton added."
+   ],
+   [
+    "Parameterisation",
+    "In a physics model, small processes the grid cannot resolve (clouds, turbulence) are approximated by simplified formulas. ‘Learned parameterisation’ means replacing those formulas with a neural network."
+   ],
+   [
+    "Deterministic → probabilistic (CRPS / diffusion)",
+    "Early ML forecasters produced one best guess (deterministic). The field moved to producing many plausible futures (probabilistic), trained either with the CRPS score (a measure of how well a spread of forecasts brackets the truth) or with diffusion models."
+   ],
+   [
+    "Ensemble",
+    "A set of forecasts started from slightly different conditions; the spread shows the uncertainty."
+   ],
+   [
+    "Green's function",
+    "A way to measure how the system responds to a small nudge in one place (e.g. warming one patch of ocean); cheap emulators make thousands of such experiments affordable."
+   ],
+   [
+    "Downscaling",
+    "Turning a coarse forecast into a fine-grained one."
+   ],
+   [
+    "Data assimilation (DA)",
+    "The process of blending raw observations with a model to estimate the current state of the system — the starting point of every forecast. ‘Learned DA’ means doing this with a neural network."
+   ],
+   [
+    "Reanalysis ceiling",
+    "If a model learns only from reanalysis, it can never be better than the reanalysis it copied."
+   ],
+   [
+    "SCM (simple climate model)",
+    "A tiny model of the global energy budget (a few equations) that gives global-mean temperature quickly; FaIR and MAGICC are the standard ones."
+   ],
+   [
+    "Energy-budget ECS, emergent constraints, LIM, EWS",
+    "Statistical methods: estimating climate sensitivity from the observed energy budget; using relationships across models to narrow projections; linear inverse models (a statistical forecast built from correlations); early-warning signals (statistical signs a system is approaching a tipping point)."
+   ],
+   [
+    "Foundation model",
+    "A large model pre-trained once on broad data and then adapted (‘fine-tuned’) to many tasks — the term borrowed from language models."
+   ]
+  ],
+  "points": [
+   "Rows 1–2 are where physical understanding and training data come from; rows 3–5 are the data-driven families; row 6 is the statistical toolkit that carries assessed uncertainty.",
+   "The last row is where Earth 2 sits: one backbone, many downstream heads — and today nobody has trained one across the atmosphere and the ocean interior together."
+  ]
+ },
+ {
+  "n": 5,
+  "takeaway": "Section A covers the fastest time scale — atmospheric forecasts from a day to six weeks ahead — where machine learning has already become operational.",
+  "terms": [
+   [
+    "Medium range",
+    "Forecasts from about 3 to 10 days ahead (ECMWF's medium-range products run to day 15)."
+   ],
+   [
+    "Weeks 3–6",
+    "The sub-seasonal range, beyond classic weather forecasting."
+   ],
+   [
+    "Observation-native training",
+    "Training a model directly on raw measurements instead of on a reanalysis."
+   ],
+   [
+    "Coupling",
+    "Letting the atmosphere, ocean and sea ice influence each other inside one model instead of treating them separately."
+   ],
+   [
+    "MSE vs CRPS training",
+    "MSE (mean squared error) training rewards a single average-looking answer and blurs detail; CRPS training rewards a well-calibrated spread of possible outcomes."
+   ]
+  ],
+  "points": [
+   "Three questions frame the section: which designs won and why the training objective changed; what the models learn from and the ceiling that imposes; and whether ML beats the physics systems at weeks 3–6 (answer: parity, not superiority)."
+  ]
+ },
+ {
+  "n": 6,
+  "takeaway": "In four years the field went from a first research model to machine-learning ensembles running operationally at the two biggest weather centres, and the 2026 frontier is learning straight from observations.",
+  "terms": [
+   [
+    "ECMWF",
+    "European Centre for Medium-Range Weather Forecasts — widely regarded as the world's best weather centre. Its physics model is the IFS; its ML model is the AIFS."
+   ],
+   [
+    "NOAA",
+    "The US weather and ocean agency; its ML models AIGFS/AIGEFS are built on Google's GraphCast."
+   ],
+   [
+    "HRES and ENS",
+    "ECMWF's two flagship physics products. HRES was the single ‘high-resolution’ deterministic forecast at 9 km; ENS is the 51-member ensemble, also at 9 km since 2023. In May 2026 (Cycle 50r1) ECMWF stopped running HRES separately — the same forecast is now the ‘ENS Control’. ‘Beats HRES’ on the next slides refers to comparisons made while HRES existed."
+   ],
+   [
+    "GraphCast, GenCast, WeatherNext",
+    "Google DeepMind's models: GraphCast (deterministic, 2022), GenCast (diffusion ensemble, 2023), WeatherNext 2 / FGN (2025, the current best)."
+   ],
+   [
+    "FGN (Functional Generative Network)",
+    "WeatherNext 2's method: instead of perturbing the input, a small random vector is injected into the network's normalisation layers (shared across the whole globe), and four independently trained networks are combined — so each ensemble member is a slightly different ‘function’, not just a different starting point."
+   ],
+   [
+    "AIFS Single / AIFS ENS",
+    "ECMWF's operational ML forecasts: one deterministic (‘Single’, since February 2025) and one 51-member ensemble (since July 2025); version 2 (May 2026) added ocean waves and snow."
+   ],
+   [
+    "AIFS-DOP",
+    "‘Direct Observation Prediction’: an AIFS trained only on 40 years of harmonised, gridded satellite and station observations — no reanalysis (physics-model output) at all."
+   ],
+   [
+    "Day-10 ACC",
+    "The anomaly-correlation skill score at a 10-day lead."
+   ],
+   [
+    "CRPS",
+    "Continuous Ranked Probability Score: the standard measure of how good a probabilistic forecast is (lower is better)."
+   ],
+   [
+    "Open weights (CC-BY, Apache, MIT, CDLA …)",
+    "Licences that let anyone download and use the trained model. CC-BY (ECMWF's AIFS, Google's WeatherNext 2), Apache-2.0 (NVIDIA), MIT (Microsoft Aurora) and CDLA-Permissive (IBM/NASA Prithvi) allow commercial use; GraphCast, GenCast and Pangu weights are CC BY-NC-SA — free for research, not for commercial use."
+   ]
+  ],
+  "points": [
+   "The numbers on the right are the headline evidence: AIFS cuts errors 5–15 % versus the physics IFS; WeatherNext 2 beats ECMWF's ensemble on 99.3 % of measured targets; AIFS-DOP beats IFS at day 10 without ever seeing a reanalysis.",
+   "Open weights are the norm — the exception is WindBorne's commercial WeatherMesh, whose claims are not independently verified."
+  ]
+ },
+ {
+  "n": 7,
+  "takeaway": "The first generation of ML weather models all learned from the same reanalysis and all optimised a single best guess — which is why they beat physics on error scores but produced blurry, over-smooth forecasts.",
+  "terms": [
+   [
+    "ERA5",
+    "ECMWF's reanalysis: hourly, global, 1940–present, 31 km resolution. Almost every ML weather model is trained on it."
+   ],
+   [
+    "0.25° / 6-h step",
+    "Grid spacing of a quarter degree (~28 km) and a forecast that advances six hours per step."
+   ],
+   [
+    "Pressure levels (e.g. 13, 37 levels)",
+    "Vertical layers of the atmosphere at which variables are predicted."
+   ],
+   [
+    "Autoregressive rollout",
+    "Feeding the model's own output back in to go further ahead, step by step. Errors compound, which is why stability matters."
+   ],
+   [
+    "Params (parameters)",
+    "The learned numbers inside the network; 36.7 M = 36.7 million, 1.3 B = 1.3 billion."
+   ],
+   [
+    "Multi-mesh icosahedron",
+    "GraphCast's way of representing the sphere: a set of nested triangular meshes so that information can travel both locally and globally."
+   ],
+   [
+    "Swin transformer / AFNO / neural operator",
+    "Families of network design: Swin processes shifting windows of an image; AFNO mixes information in Fourier space; a neural operator learns mappings between whole fields."
+   ],
+   [
+    "Perceiver encoder",
+    "A component that compresses inputs of any size and type into a fixed-size latent, letting Aurora ingest many different datasets."
+   ],
+   [
+    "Masked autoencoder (MAE)",
+    "Pre-training by hiding parts of the input and asking the model to fill them in."
+   ],
+   [
+    "Fine-tune",
+    "Further training of a pre-trained model on a specific task."
+   ],
+   [
+    "TC track",
+    "Tropical cyclone track: the forecast path of a hurricane/typhoon."
+   ],
+   [
+    "Blur / per-pixel error",
+    "Optimising average error at each grid point pushes a model toward the conditional mean — a smooth compromise that scores well but loses sharp features and extremes."
+   ]
+  ],
+  "points": [
+   "GraphCast (Dec 2022) was the turning point: better than HRES on 90 % of targets, running in under a minute. NOAA's operational models are built on it.",
+   "Aurora shows the other route to skill: 1.3 billion parameters pre-trained on a million hours of mixed data, then fine-tuned per task.",
+   "All of these are deterministic. The blur problem they share is what the next generation fixed.",
+   "Licences differ more than the ‘open weights’ headline suggests: GraphCast and Pangu weights are non-commercial (CC BY-NC-SA); code is usually Apache-2.0 or MIT. Check the weights licence, not the code licence, before building on a model."
+  ]
+ },
+ {
+  "n": 8,
+  "takeaway": "The current generation is probabilistic and operational: three different tricks produce an ensemble, and ECMWF's ML ensemble has been running live since July 2025.",
+  "terms": [
+   [
+    "Diffusion model",
+    "A generative network that starts from noise and repeatedly denoises it into a realistic forecast; sampling many times gives an ensemble. Accurate but slow per member."
+   ],
+   [
+    "Direct CRPS training",
+    "Train the network to minimise the ensemble score itself, using injected noise to create spread. Much faster than diffusion."
+   ],
+   [
+    "Almost-fair CRPS (α = 0.95)",
+    "A small correction to the CRPS objective that stops the ensemble collapsing to too little spread."
+   ],
+   [
+    "Flow matching",
+    "A close cousin of diffusion that learns a smooth path from noise to data."
+   ],
+   [
+    "VAE-style perturbations",
+    "Using a variational autoencoder to learn how to perturb the state so the ensemble has realistic diversity."
+   ],
+   [
+    "Stochastic hybrid (NeuralGCM)",
+    "A physics core with learned physics that includes randomness, giving an ensemble the way traditional models do."
+   ],
+   [
+    "Latent",
+    "An internal compressed representation. AIFS works on a coarse ~1° internal grid and decodes to ~31 km."
+   ],
+   [
+    "Graph-transformer / sliding-window transformer",
+    "Network designs that mix graph and attention components; ‘sliding window’ limits attention to neighbourhoods for speed."
+   ],
+   [
+    "HRES-fc0 / IFS analyses",
+    "ECMWF's operational analyses (the best current-state estimate); models are fine-tuned on these to match the data they will run on."
+   ],
+   [
+    "TPU / A100",
+    "Google's and NVIDIA's accelerator chips."
+   ],
+   [
+    "Ensemble DA",
+    "Estimating the current state with an ensemble of model runs blended with observations."
+   ]
+  ],
+  "points": [
+   "GenCast (diffusion) beat ENS on 97.4 % of targets; FGN replaced it because it is 8× faster and better still (99.3 % vs ENS).",
+   "ECMWF's AIFS ENS: 229 M parameters, trained with almost-fair CRPS, 5–20 % better than the physics ensemble, one minute per 15-day forecast.",
+   "WindBorne's numbers are company claims; treat them as unverified.",
+   "Fine print: AIFS Single went from 13 to 14 pressure levels in v2, and NeuralGCM's ‘stable multi-decade runs’ means 22 of 37 forty-year runs completed without blowing up — impressive, but not yet routine."
+  ]
+ },
+ {
+  "n": 9,
+  "takeaway": "Four hard-won lessons: single-answer training blurs, reanalysis is a ceiling, long rollouts drift, and putting several Earth-system components into one shared representation works — but does not close physical budgets by itself.",
+  "terms": [
+   [
+    "Conditional mean",
+    "The average of all plausible outcomes — what an MSE-trained model converges to. Averaging many possible storm positions gives a smeared-out storm."
+   ],
+   [
+    "Power spectra",
+    "A breakdown of a field by spatial scale; a falling spectrum at small scales means detail has been lost."
+   ],
+   [
+    "Double penalty",
+    "Scoring quirk: a sharp forecast that puts a storm slightly in the wrong place is penalised twice (missed here, false alarm there), so smooth forecasts score better on error metrics."
+   ],
+   [
+    "Effective resolution",
+    "The smallest features a dataset really resolves, usually coarser than its grid spacing."
+   ],
+   [
+    "Convective scale",
+    "Thunderstorm scale (a few km) — below what ERA5 resolves."
+   ],
+   [
+    "Replay buffer",
+    "Training trick: store past model outputs and train on them so the model learns to correct its own errors."
+   ],
+   [
+    "Spherical geometry / HEALPix",
+    "Network designs that respect the sphere's shape; HEALPix is an equal-area pixelisation of the sphere used in astronomy."
+   ],
+   [
+    "Shared latent",
+    "One internal representation into which atmosphere, ocean surface, sea ice and waves are all encoded, so they can influence each other."
+   ],
+   [
+    "SSH",
+    "Sea surface height — sensitive to the ocean's heat content and currents."
+   ],
+   [
+    "Conservation / budgets",
+    "Physical laws that mass, energy and moisture cannot appear or vanish. Neural networks do not obey them unless forced to."
+   ],
+   [
+    "km-scale / convection-permitting",
+    "Models fine enough (few km) to represent thunderstorms directly instead of approximating them."
+   ],
+   [
+    "CorrDiff, STRATA",
+    "NVIDIA's diffusion downscaler; a 2026 emulator of a 5 km global model trained on just 17 days of output."
+   ]
+  ],
+  "points": [
+   "Fix for blur: probabilistic training — the whole field converged on it within two years.",
+   "Fix for the ceiling: multi-source pre-training (Aurora), simulator data, and going straight to observations (next slide).",
+   "The Earth 2 angle: every strong system has an encoder → latent → decoder structure, but each latent is private to one model and one grid. No shared, reusable Earth-state embedding exists — and the slow components that carry sub-seasonal predictability (ocean, ice, soil) are absent from the medium-range models entirely."
+  ]
+ },
+ {
+  "n": 10,
+  "takeaway": "Models trained directly on observations — skipping the reanalysis entirely — went from a curiosity to matching ECMWF's physics forecast in eighteen months, and this is the template for how an ocean-interior model could be trained.",
+  "terms": [
+   [
+    "End-to-end / observation-native",
+    "One network takes raw measurements in and produces forecasts out, learning the whole data-assimilation-plus-forecast chain jointly."
+   ],
+   [
+    "Scatterometer, MW/IR sounders, IASI, GEO",
+    "Satellite instruments: scatterometers measure sea-surface wind; microwave and infrared sounders measure temperature and humidity profiles; IASI is a high-resolution infrared sounder; GEO = geostationary weather satellites."
+   ],
+   [
+    "Radiosonde",
+    "A weather balloon."
+   ],
+   [
+    "Radiances",
+    "The raw signal a satellite measures (energy at given wavelengths), before it is converted into temperature or humidity."
+   ],
+   [
+    "SetConv / neural process",
+    "Network components that can take an irregular scattering of points as input — needed because observations are not on a grid."
+   ],
+   [
+    "Observation space",
+    "Working with the quantities instruments actually measure rather than gridded model fields."
+   ],
+   [
+    "Node-hours",
+    "Compute cost: one supercomputer node running for one hour."
+   ],
+   [
+    "4D-Var",
+    "The classical data-assimilation algorithm used by ECMWF (a large optimisation over a time window)."
+   ],
+   [
+    "SWOT",
+    "A 2022 satellite measuring sea-surface height in a wide swath at ~2 km."
+   ],
+   [
+    "4DVarNet, ADAF-Ocean, HealDA",
+    "Learned data-assimilation systems: a trainable 4D-Var for sea-surface height; a neural-process map from raw ocean observations to a gridded state; NVIDIA's generative atmospheric assimilation."
+   ],
+   [
+    "Harmonised, gridded observations",
+    "The raw satellite radiances and station reports are quality-controlled and placed on a regular grid before training. ‘Observation-only’ is accurate; ‘raw’ would overstate it."
+   ]
+  ],
+  "points": [
+   "Aardvark (Nature, March 2025) used only 8 % of the observations a weather centre uses and matched the US GFS model, running in about a second.",
+   "AIFS-DOP (June 2026), trained on nothing but 40 years of gridded observations, beats the physics IFS at day 10 in the tropics by 5–8 %; upper-air scores match IFS at 12 hours, and IFS keeps the advantage for dynamically sensitive fields beyond 1–2 days.",
+   "Why it matters for Earth 2: the ocean interior is observed by sparse, irregular, time-varying instruments (Argo floats, gliders, moorings). These results show a latent can be learned from exactly that kind of data — and no one has yet done it for the ocean."
+  ]
+ },
+ {
+  "n": 11,
+  "takeaway": "At weeks 3–6 the best machine-learning systems match ECMWF's ensemble and beat it on the tropical MJO — but no pure ML system has shown a broad, significant advantage, and a year-long open competition was won by post-processing the physics forecast.",
+  "terms": [
+   [
+    "Extended range",
+    "ECMWF's name for its weeks-1-to-6 forecast."
+   ],
+   [
+    "Bivariate correlation ≥ 0.5 (MJO skill)",
+    "The standard threshold for a useful MJO forecast; skill extended from 30 to 36 days means six more days of useful prediction."
+   ],
+   [
+    "OLR",
+    "Outgoing longwave radiation — a satellite measure of cloudiness and tropical convection."
+   ],
+   [
+    "TP",
+    "Total precipitation."
+   ],
+   [
+    "Stratospheric levels, TOA radiation",
+    "The layer above ~10 km, and the radiation budget at the top of the atmosphere — both carry slow signals useful at longer leads."
+   ],
+   [
+    "Transfer learning (CMIP → reanalysis)",
+    "Pre-train on many years of climate-model output, then fine-tune on the short observational record."
+   ],
+   [
+    "NMME",
+    "The North American Multi-Model Ensemble of seasonal physics forecasts."
+   ],
+   [
+    "Spring barrier",
+    "ENSO forecasts made in northern spring are notoriously poor; ‘crossing’ it means keeping skill through that season."
+   ],
+   [
+    "Niño3.4",
+    "The standard ENSO index: sea-surface temperature averaged over a central-Pacific box."
+   ],
+   [
+    "PDO / IPO / AMO",
+    "Slower ocean oscillations (Pacific decadal, interdecadal Pacific, Atlantic multidecadal); much harder to predict than ENSO."
+   ],
+   [
+    "Model-analog",
+    "Forecasting by finding past states in a big simulation library that resemble today and seeing what followed."
+   ],
+   [
+    "RPSS, quintile probabilities",
+    "Ranked probability skill score: how well a forecast assigns probabilities to five equally likely categories (quintiles: lowest 20 % of past years, next 20 %, and so on), compared with just using climatology. The AI Weather Quest scores days 19–25 (‘week 3’) and 26–32 (‘week 4’) for 2 m temperature, pressure and precipitation."
+   ],
+   [
+    "Post-processing",
+    "Statistically correcting an existing physics forecast rather than replacing it."
+   ],
+   [
+    "Hindcast",
+    "A forecast made retrospectively for past dates to measure skill."
+   ],
+   [
+    "Blocking",
+    "Persistent high-pressure systems that stall weather patterns for days to weeks."
+   ]
+  ],
+  "points": [
+   "FuXi-S2S and AIFS-SUBS: parity with ECMWF on large-scale probabilistic scores; MJO skill +6 and +8 days; 100–200× cheaper.",
+   "ORCA-DL: the only system trained on 20 different climate models; ENSO skill to 20 months, but the slower oscillations only 1–2 years.",
+   "AI Weather Quest (42 teams, 74 models; scored on weeks 3 and 4 as quintile probabilities): MicroDuet won by post-processing IFS; the best pure-ML entries showed ‘limited significant improvements’ except for precipitation.",
+   "Bottom line: at these horizons the skill is in slow components the atmospheric models do not carry — which is the case for including the ocean."
+  ]
+ },
+ {
+  "n": 12,
+  "takeaway": "Every ‘beats HRES’ headline rests on a benchmark with known blind spots; knowing the six pitfalls is what lets you read the claims on the previous slides correctly.",
+  "terms": [
+   [
+    "WeatherBench 2",
+    "The community benchmark for medium-range ML weather: fixed test year (2020), fixed variables, public leaderboard."
+   ],
+   [
+    "ChaosBench",
+    "A benchmark for weeks 3–6 that added physics-based metrics and showed early ML models decay to climatology."
+   ],
+   [
+    "RMSE, ACC, bias",
+    "Root-mean-square error (size of errors), anomaly correlation (pattern agreement), bias (systematic offset)."
+   ],
+   [
+    "SEEPS",
+    "A precipitation skill score that handles dry/light/heavy categories fairly."
+   ],
+   [
+    "Spread/skill ratio, rank histogram",
+    "Checks that an ensemble's spread matches its actual error — i.e. that it is neither over- nor under-confident."
+   ],
+   [
+    "SpecDiv / SpecRes",
+    "Spectral divergence/residual: measures of how much fine-scale structure a forecast has lost."
+   ],
+   [
+    "Climatology",
+    "The long-term average for a date and place; a forecast that ‘collapses to climatology’ has stopped saying anything specific."
+   ],
+   [
+    "SYNOP",
+    "Surface weather stations."
+   ],
+   [
+    "Jumpiness",
+    "How much consecutive forecasts flip-flop; ML forecasts turn out to be less jumpy."
+   ],
+   [
+    "Initial conditions (ICs)",
+    "The starting state of a forecast."
+   ],
+   [
+    "Temporal leakage",
+    "Testing on years too close to the training years, which flatters trend-dependent variables."
+   ],
+   [
+    "OSTIA vs ORAS6",
+    "Two different sea-surface products; ERA5 was forced with OSTIA, so mixing it with the ORAS6 ocean reanalysis introduces a spurious mismatch."
+   ],
+   [
+    "Offline vs online",
+    "Judging a learned component on its own (offline) versus running inside a full model (online), where instabilities appear."
+   ]
+  ],
+  "points": [
+   "Most ML models are trained on ERA5 and then graded against ERA5 — models trained on observations look worse aloft but better at the surface, showing the two ‘truths’ disagree.",
+   "Most ‘beats HRES’ runs start from ECMWF's own analysis; observation-native systems remove that dependence.",
+   "Independent evaluation frameworks now exist for climate emulators too (the PMP-inspired scorecard), which is what a serious Earth 2 read-out should adopt."
+  ]
+ },
+ {
+  "n": 13,
+  "takeaway": "Section B moves from the air to the sea: forecasting the ocean's own ‘weather’ a few days ahead, and the coupled emulators that try to run the whole climate system for centuries.",
+  "terms": [
+   [
+    "Ocean weather",
+    "Day-to-day changes in ocean temperature, salinity, sea level and currents — eddies, fronts and heatwaves — just as the atmosphere has weather."
+   ],
+   [
+    "Coupled emulator",
+    "A machine-learning imitation of a full climate model in which an ML atmosphere and an ML ocean exchange information every step."
+   ],
+   [
+    "T/S",
+    "Temperature and salinity — the two quantities that set seawater density and therefore drive circulation."
+   ],
+   [
+    "OceanBench / OceanForecastBench",
+    "Two 2025 benchmarks — the first open, common tests that score several ML ocean forecasts against real observations on the same footing (individual papers had done so before, each in its own way)."
+   ]
+  ],
+  "points": [
+   "The section answers three questions: what the ML ocean forecasters can and cannot predict (and how deep); whether coupled emulators reproduce the climate's own variability and its response to CO₂; and what the new benchmarks revealed."
+  ]
+ },
+ {
+  "n": 14,
+  "takeaway": "Every ML ocean forecaster learns from the same French reanalysis and is judged against the same French physics system; they beat it on some surface variables at day 10, but most stop between ~640 m and 1 500 m — only GLONET carries a few coarse levels down to 5 274 m, and nobody is validated that deep.",
+  "terms": [
+   [
+    "GLORYS12",
+    "Mercator Ocean's global ocean reanalysis: 1/12° (~9 km), 50 depth levels, 1993–present. The ocean's equivalent of ERA5 — the dataset nearly every ML ocean model is trained on."
+   ],
+   [
+    "GLO12 / PSY4",
+    "Mercator's operational physics forecast system, based on the NEMO ocean model, assimilating satellite sea level, sea-surface temperature and in-situ profiles. The baseline every ML paper compares against."
+   ],
+   [
+    "Mercator Ocean",
+    "The French operational oceanography centre that runs the EU's Copernicus Marine Service."
+   ],
+   [
+    "NEMO",
+    "A widely used European ocean physics model."
+   ],
+   [
+    "SLA / SSH",
+    "Sea-level anomaly / sea-surface height: how high the sea surface sits, measured by satellite altimeters; it reflects heat content and currents."
+   ],
+   [
+    "U, V",
+    "Eastward and northward current components."
+   ],
+   [
+    "1/4°, 1/12°",
+    "Grid spacing: ~28 km and ~9 km. Ocean eddies are ~50–200 km, so 1/12° resolves them and 1/4° only permits them."
+   ],
+   [
+    "FNO",
+    "Fourier neural operator — a network that learns in frequency space, good at large-scale patterns."
+   ],
+   [
+    "Land–ocean mask",
+    "Telling the network where land is so it does not try to predict ocean over continents."
+   ],
+   [
+    "Autoregressive fine-tune (1-day → 5-day)",
+    "Train first to predict one step, then further train on multi-step rollouts so errors do not compound as fast."
+   ],
+   [
+    "CLASS4",
+    "An international standard (from the GODAE OceanView community, used by Mercator) for scoring forecasts against independent observations: Argo profiles, drifters, altimetry."
+   ],
+   [
+    "ORAS6",
+    "ECMWF's new (June 2026) ocean reanalysis; already used to train ECMWF's machine-learning models."
+   ],
+   [
+    "QG (quasi-geostrophic)",
+    "A simplified set of ocean equations used as the physics ‘skeleton’ in HybridOM."
+   ],
+   [
+    "MHW CSI",
+    "Marine-heatwave critical success index — how well heatwave events are detected."
+   ],
+   [
+    "IIEE",
+    "Integrated ice-edge error: distance between forecast and observed sea-ice edge."
+   ]
+  ],
+  "points": [
+   "GLONET is the first ML ocean system a national centre has declared ‘ready for operational deployment’ (December 2025), validated on OceanBench.",
+   "WenHai beats GLO12 at day 10 by 6–11 % on temperature, sea level and shallow currents; XiHe is best below the surface.",
+   "ORCA-DL is the only one trained on many climate models (20) — a hint at how to escape dependence on one dataset.",
+   "ECMWF's coupled AIFS adds the ocean surface and sea ice to the atmosphere in one shared representation — but no subsurface.",
+   "Fine print: GLONET's 21 levels run from 0.49 m to 5 274 m (nine of them below 1 000 m), and NeuralOM has 23 levels to 644 m, not 13. The deep GLONET levels are coarse and unvalidated, so the practical conclusion — the deep ocean is not yet forecast by ML in a trustworthy way — stands."
+  ]
+ },
+ {
+  "n": 15,
+  "takeaway": "Most machine-learning ocean forecasters reach a few hundred metres to 1 500 m; only GLONET (coarsely) and emulators of a physics simulator reach the deep ocean — and the two new benchmarks show that currents are unreliable in every model tested, ML or physics.",
+  "terms": [
+   [
+    "Deepest prognostic level",
+    "The lowest depth at which the model actually predicts temperature, salinity and currents. Below that it knows nothing."
+   ],
+   [
+    "Argo",
+    "A global fleet of ~4 000 free-drifting floats that dive to 2 000 m every 10 days and report temperature and salinity profiles — the main source of interior ocean data since the 2000s."
+   ],
+   [
+    "Reanalysis vs analysis vs observations (three tracks)",
+    "Scoring a forecast against (1) the historical reanalysis it learned from, (2) the operational analysis of the day, or (3) raw independent measurements. Only the third is truly independent."
+   ],
+   [
+    "EN4, drifters, CMEMS L3",
+    "Independent observation sets: EN4 = quality-controlled temperature/salinity profiles; drifters = surface floats that trace currents; L3 = satellite along-track sea-level data."
+   ],
+   [
+    "Eddies / mesoscale",
+    "Swirls 50–200 km across that carry most of the ocean's kinetic energy; smoothing them away loses real physics even if it improves an error score."
+   ],
+   [
+    "Samudra / SamudrACE",
+    "A 2024–26 ML ocean emulator (and its coupled version) trained on a GFDL physics model, with 19 levels down to 6 000 m."
+   ]
+  ],
+  "points": [
+   "The bars split into two groups: forecasters trained on GLORYS that stop at 0–1 500 m, and the full-depth group — GLONET (nine coarse levels below 1 000 m), the Samudra family and GLO12, the physics system that resolves the whole column.",
+   "OceanForecastBench's finding that surface-current skill is below ACC 0.6 for every model is a warning for anyone who wants to predict ‘ocean currents’: nobody does it well yet.",
+   "ML wins at days 5–10 largely because smooth fields score better on error metrics — the same blurring effect seen in the atmosphere.",
+   "Earth 2 angle: the layer below ~1 000 m is where the AMOC, most stored heat and most stored carbon live. Only Samudra-class emulators and GLONET's coarse deep levels carry any state there, none is validated against observations there, and no forecaster or representation model ingests the Argo profiles that observe it."
+  ]
+ },
+ {
+  "n": 16,
+  "takeaway": "Some pieces of the coupled system are already operational or close: ML sea-ice and wave forecasts at ECMWF, and several learned data-assimilation systems that map raw ocean observations to a gridded state.",
+  "terms": [
+   [
+    "SIC / SIT",
+    "Sea-ice concentration (fraction of area covered) and sea-ice thickness."
+   ],
+   [
+    "EASE2 grid, 25 km",
+    "A polar map projection used for sea-ice products."
+   ],
+   [
+    "SEAS5",
+    "ECMWF's physics seasonal forecast system — the baseline IceNet beat."
+   ],
+   [
+    "OSI-SAF",
+    "The satellite sea-ice concentration record used for training and scoring."
+   ],
+   [
+    "U-Net",
+    "A network shape (contract, then expand with skip connections) that is a workhorse for image-like data."
+   ],
+   [
+    "Hs (significant wave height)",
+    "The average height of the highest third of waves — the standard wave forecast variable."
+   ],
+   [
+    "ecWAM / HRES-WAM",
+    "ECMWF's physics wave model and its high-resolution product."
+   ],
+   [
+    "Nadir altimetry",
+    "Satellites that measure sea level directly below them along a track; SWOT adds a wide swath."
+   ],
+   [
+    "Variational solver",
+    "The optimisation at the heart of data assimilation; 4DVarNet makes it trainable."
+   ],
+   [
+    "Emissivity retrieval",
+    "Estimating how strongly the surface emits microwave radiation — needed to interpret satellite data over sea ice."
+   ]
+  ],
+  "points": [
+   "IceNet (2021) beat the physics seasonal system at leads of 2–6 months (largest gains for August–October) using an ensemble of U-Nets trained on climate-model output.",
+   "ECMWF's ML sea-ice model removes 15–20 % of the error by day 10; ML waves went operational in AIFS v2 in May 2026.",
+   "ADAF-Ocean is notable: it goes from raw multi-source ocean observations to a 0.25° state, and feeding that state to an ML forecaster extends skill by up to 20 days.",
+   "AIFS-DOP's ‘42-year reanalysis from observations alone in one day’ is the template for an ocean equivalent that does not yet exist."
+  ]
+ },
+ {
+  "n": 17,
+  "takeaway": "Coupled machine-learning emulators can now run the climate system for centuries without drifting — but each one is a fast copy of a single physics simulator, and none has shown a trustworthy ocean-interior response to a future CO₂ pathway.",
+  "terms": [
+   [
+    "Emulator of one simulator",
+    "Trained on the output of a specific climate model (CM4, E3SM, ICON…), it reproduces that model's climate — including its biases — and cannot know what that model does not."
+   ],
+   [
+    "Drift",
+    "A slow, unphysical wander of the climate state in a long run (e.g. the whole ocean slowly warming for no reason). No drift over 1 000 years is a strong stability result."
+   ],
+   [
+    "SYPD",
+    "Simulated years per day — how many model years a system produces in 24 hours of compute; 1 500 SYPD vs 16 for the physics model is roughly 100× faster."
+   ],
+   [
+    "piControl",
+    "A pre-industrial control run: the climate model with all external forcings — CO₂ and other greenhouse gases, aerosols, land use, solar — held at 1850 conditions, used to study natural variability."
+   ],
+   [
+    "AMIP run",
+    "An atmosphere-only run with the observed sea-surface temperature prescribed as input."
+   ],
+   [
+    "Slab ocean (SOM)",
+    "A crude ocean: a shallow mixed layer with no currents, used to study equilibrium warming."
+   ],
+   [
+    "Prescribed SST/SIC",
+    "Sea-surface temperature and sea-ice are given as input rather than predicted — so the atmosphere cannot feed back on the ocean."
+   ],
+   [
+    "Column-local coupler",
+    "The atmosphere and ocean exchange fluxes only vertically at each grid column, mimicking how physics models couple."
+   ],
+   [
+    "Coupled fine-tuning",
+    "After training the parts separately, train them together so that errors at the interface shrink (this cut SamudrACE's temperature error six-fold)."
+   ],
+   [
+    "Bjerknes feedback",
+    "The wind–SST–thermocline loop that amplifies El Niño; if a model's atmosphere responds weakly to SST, ENSO comes out muted."
+   ],
+   [
+    "OASIS",
+    "A software coupler used to link separate physics-model components."
+   ],
+   [
+    "ConvNeXt",
+    "A modern convolutional network design."
+   ],
+   [
+    "Variance-weighted loss",
+    "Weighting the training error so that quiet regions (the deep ocean) are not ignored in favour of noisy ones."
+   ],
+   [
+    "Energy conservation violated",
+    "The emulator gained or lost energy the physical system could not — a sign its response to strong forcing is not physical."
+   ],
+   [
+    "cBottle",
+    "A generative model that samples plausible 5 km global atmospheric states given the sea-surface temperature — not a forecast model."
+   ]
+  ],
+  "points": [
+   "Modal design: 1° grid, 8 atmospheric layers, 19 ocean levels, 6-hour atmosphere and 5-day ocean step.",
+   "ACE2-SOM learns equilibrium warming but fails under gradually rising CO₂; Samudra under-predicts forced trends by 20–50 %; SamudrACE is explicitly ‘not expected to generalise to unseen forcing’.",
+   "Only Samudra/SamudrACE cover the full depth; NeuralGCM still has no coupled ocean as of September 2026.",
+   "Fine print: LUCIE-3D has shown 40-year runs (the 100-year runs are the 2-D LUCIE); ACE2S's stochastic version appeared in a December 2025 paper with weights in June 2026; and Samudra 2's deep layers ‘remain worse than a simple temporal mean baseline’ — the deep ocean is still the weak spot."
+  ]
+ },
+ {
+  "n": 18,
+  "takeaway": "Verdict on coupled ML emulators: stable for centuries — yes; realistic natural variability — partly; a credible response to rising CO₂ — not yet.",
+  "terms": [
+   [
+    "ENSO spectrum",
+    "How El Niño's energy is distributed across periods (2–7 years). ‘Too fast’ means the emulator's El Niños recur too often."
+   ],
+   [
+    "La Niña",
+    "The cold phase of ENSO."
+   ],
+   [
+    "Stride / step length",
+    "How far each model step advances in time; the ocean needs long strides (days) because it changes slowly."
+   ],
+   [
+    "One-way vs two-way coupling",
+    "One-way: SST drives the atmosphere but not vice versa. Two-way: each responds to the other, which is required for ENSO to appear."
+   ],
+   [
+    "Conservation pinning",
+    "Forcing the network's output to conserve total mass or moisture exactly."
+   ],
+   [
+    "Variance collapse / imprinting",
+    "Failure modes in the deep ocean: the emulator's fields become too smooth, or one variable's pattern leaks into another."
+   ],
+   [
+    "Stability-vs-sensitivity trade-off",
+    "The tricks that keep a long run stable also pull it toward the average climate, which damps its response to a real forcing."
+   ],
+   [
+    "Multi-rate latent",
+    "A representation whose different parts evolve on different time scales (hours for weather, decades for the abyss)."
+   ],
+   [
+    "Linear functionals of the latent",
+    "Making conserved quantities (heat, salt, mass) simple weighted sums of the internal representation, so they can be tracked and constrained."
+   ]
+  ],
+  "points": [
+   "Stability came from engineering: multi-step training, spectral regularisers, conservation pinning, variance weighting, coupled fine-tuning.",
+   "ENSO is present in all coupled emulators but wrong somewhere in each — too weak, too fast, or missing La Niña. No emulator has been checked for a realistic AMOC.",
+   "The failure under forcing is the important limit for climate change questions: an emulator of the current climate cannot tell you about 2100.",
+   "Earth 2 angle: what a representation model must add — latents spanning hours to decades, objectives that value the quiet but long-memory deep modes, conservation built in, and training across simulators and observations so it is not welded to one model's climate."
+  ]
+ },
+ {
+  "n": 19,
+  "takeaway": "Section C is about the headline question — how much will the air and the ocean warm — and shows that the answer comes from six different tool families, none of which is a machine-learning model.",
+  "terms": [
+   [
+    "Warming trajectory",
+    "The path of global average temperature through time under a given emissions future."
+   ],
+   [
+    "Assessed sensitivity",
+    "The IPCC's judged range for how much the planet warms per doubling of CO₂ (see slide 21 for the numbers)."
+   ],
+   [
+    "Acceleration debate",
+    "The live argument over whether warming has sped up since about 2015 beyond what climate models expected."
+   ],
+   [
+    "Earth energy imbalance (EEI)",
+    "The difference between sunlight absorbed and heat radiated back to space, in watts per square metre. Positive means the planet is gaining heat; it is the most direct measure of how out-of-balance the climate is."
+   ]
+  ],
+  "points": [
+   "Three themes: the six approach families (physics ensembles, simple models, emulators, observational constraints, decadal prediction, direct statistics/ML); where the numbers stand on 1 September 2026; and what ML has and has not contributed."
+  ]
+ },
+ {
+  "n": 20,
+  "takeaway": "Global-warming projections come from a stack of tools that trade physical completeness for speed — and as of 2026, no machine-learning or foundation model is used to produce the headline number.",
+  "terms": [
+   [
+    "Multi-model ensemble",
+    "Many different climate models run on the same scenario; the spread between them is one measure of uncertainty."
+   ],
+   [
+    "Forcing",
+    "Anything that pushes the energy balance: greenhouse gases, aerosols (air pollution particles), land-use change, the sun, volcanoes."
+   ],
+   [
+    "Very-likely range",
+    "IPCC language for a 90 % probability range."
+   ],
+   [
+    "Cloud feedback",
+    "How clouds change as the planet warms — the largest source of disagreement between models."
+   ],
+   [
+    "ECS / TCR",
+    "Equilibrium climate sensitivity: eventual warming per CO₂ doubling. Transient climate response: warming at the moment CO₂ doubles when it rises 1 % per year. TCR is what matters this century."
+   ],
+   [
+    "‘Hot models’",
+    "CMIP6 models whose sensitivity is above the assessed range; weighting them by consistency with observed warming (or reporting results by warming level instead of by year) is increasingly common and recommended."
+   ],
+   [
+    "FaIR, MAGICC7, Hector, OSCAR",
+    "Named simple climate models — a handful of equations that turn emissions into forcing and global temperature in milliseconds."
+   ],
+   [
+    "Two-layer EBM",
+    "Energy-balance model with a fast surface layer and a slow deep-ocean layer — the minimal physics of transient warming."
+   ],
+   [
+    "fair-calibrate",
+    "The documented procedure for tuning FaIR to match observed temperature, ocean heat, forcing and the assessed sensitivity."
+   ],
+   [
+    "Pattern scaling / MESMER",
+    "Statistical methods that map a global temperature number onto local patterns and add realistic year-to-year noise."
+   ],
+   [
+    "ClimateBench, FaIRGP",
+    "A benchmark for emissions-to-climate emulation; a Gaussian-process emulator built on FaIR."
+   ],
+   [
+    "ERF",
+    "Effective radiative forcing — the standard measure of a forcing's strength in W m⁻²."
+   ],
+   [
+    "CERES, Argo OHC",
+    "The NASA satellite that measures Earth's radiation budget; the ocean heat content estimated from Argo floats. Two independent ways to measure the energy imbalance."
+   ],
+   [
+    "Paleo",
+    "Evidence from past climates (ice ages, warm periods)."
+   ],
+   [
+    "Trend statistics / ANN time-to-threshold",
+    "Statistical tests of whether and when the warming rate changed (changepoint or acceleration models); neural networks trained on climate models to estimate the year 1.5 °C is crossed."
+   ]
+  ],
+  "points": [
+   "Rows 1–2 produce the official numbers; rows 3–6 refine, constrain or accelerate them.",
+   "ACE2's own authors say it cannot properly simulate a CO₂ doubling; ML is used as a fast atmosphere driven by prescribed SST, as a downscaler and as a post-processor.",
+   "The last column is the opportunity list: learned parameterisations, learned ocean heat-uptake, fingerprint detection, model-analog forecasting."
+  ]
+ },
+ {
+  "n": 21,
+  "takeaway": "As of 1 September 2026: 2024 was the first calendar year above 1.5 °C, human-caused warming is 1.37 °C and rising 0.27 °C per decade, the 1.5 °C carbon budget is about three years of emissions, and the ocean set another heat record.",
+  "terms": [
+   [
+    "1850–1900 baseline",
+    "The ‘pre-industrial’ reference period against which warming is measured."
+   ],
+   [
+    "ERA5 vs multi-dataset means (WMO, IGCC)",
+    "Different groups estimate global temperature slightly differently; ERA5 runs ~0.03–0.1 °C warmer than the multi-dataset average mainly because of which ocean-temperature dataset and which baseline each uses, not because of a different method."
+   ],
+   [
+    "Human-induced warming",
+    "The part of observed warming attributed to human activity, after removing natural year-to-year variability (El Niño, volcanoes, the sun)."
+   ],
+   [
+    "IGCC",
+    "Indicators of Global Climate Change — an annual peer-reviewed update of the key IPCC numbers between reports."
+   ],
+   [
+    "Remaining carbon budget",
+    "How much more CO₂ can be emitted while keeping a 50 % chance of staying under a temperature limit."
+   ],
+   [
+    "W m⁻² (watts per square metre)",
+    "The unit of energy flux; 1 W m⁻² across the whole planet is an enormous amount of heat."
+   ],
+   [
+    "ZJ (zettajoule)",
+    "10²¹ joules; the ocean gains tens of ZJ per year."
+   ],
+   [
+    "Extrapolar SST",
+    "Sea-surface temperature averaged between 60°S and 60°N (excluding polar regions)."
+   ],
+   [
+    "WMO annual-to-decadal update",
+    "The World Meteorological Organization's yearly forecast for the next five years, made from initialised climate models."
+   ],
+   [
+    "NDCs",
+    "Nationally Determined Contributions — countries' pledges under the Paris Agreement."
+   ],
+   [
+    "UNEP Emissions Gap Report / Climate Action Tracker",
+    "Annual assessments of where current policies and pledges lead by 2100."
+   ],
+   [
+    "20-year mean crossing",
+    "The Paris 1.5 °C limit refers to a long-term average, not a single year; crossing it is dated to the centre of the 20-year window."
+   ],
+   [
+    "CMIP7 Fast Track, IPCC AR7",
+    "The next round of climate-model experiments and the next IPCC assessment report."
+   ]
+  ],
+  "points": [
+   "The energy-imbalance numbers (1.04 W m⁻² for 2006–25; 1.8 in 2023) are arguably the most important: the imbalance has doubled in two decades.",
+   "Ocean heat content rose 23 ZJ in 2025 — another record; the warming rate itself has more than doubled since 2005.",
+   "The 2026–2030 five-year mean has a 75 % chance of exceeding 1.5 °C (WMO); the long-term crossing is expected around 2030."
+  ]
+ },
+ {
+  "n": 22,
+  "takeaway": "The next generation of climate scenarios (CMIP7) drops the no-policy worst cases, freezes 2025 policies as the ‘medium’ future, and no longer includes any pathway that avoids overshooting 1.5 °C.",
+  "terms": [
+   [
+    "ScenarioMIP",
+    "The part of CMIP that defines the future emission pathways every climate model runs."
+   ],
+   [
+    "VL / LN / L / ML / HL / M / H",
+    "The seven CMIP7 scenarios: Very Low, Low-to-Negative, Low, Medium-to-Low, High-to-Low, Medium, High. All seven are ‘Tier 1’ (every participating model is expected to run them); only the concentration-driven variants of H and L are optional ‘Tier 2’. The Fast Track guidance is to run H and VL first."
+   ],
+   [
+    "Indicative 2100 warming",
+    "Estimates from simple climate models before the full models have run."
+   ],
+   [
+    "Net-negative emissions",
+    "Removing more CO₂ from the air than is emitted."
+   ],
+   [
+    "Overshoot",
+    "Exceeding 1.5 °C and then coming back below it later in the century."
+   ],
+   [
+    "SSP5-8.5 / RCP8.5",
+    "The very-high-emission scenarios of previous rounds, now considered implausible and dropped."
+   ],
+   [
+    "DECK",
+    "The standard set of baseline experiments every CMIP model must run."
+   ],
+   [
+    "Rapid Evaluation Framework (REF)",
+    "Automated benchmarking of CMIP7 output as it arrives, using ESMValTool, PCMDI metrics, ILAMB and IOMB."
+   ],
+   [
+    "WGI",
+    "IPCC Working Group I — the physical-science part of the assessment."
+   ],
+   [
+    "Global-warming level",
+    "Analysing results by ‘what happens at 2 °C’ rather than ‘what happens in 2080 under scenario X’, which sidesteps model sensitivity differences."
+   ]
+  ],
+  "points": [
+   "Range of 2100 outcomes: about 1.6 °C (VL) to 3.3 °C (H) — the highest scenario is ~1.5 °C cooler than last round's worst case.",
+   "Model runs began in spring 2026 with first output expected late 2026; the IPCC still has not agreed the AR7 timetable (deferred to October 2026).",
+   "The hot-model problem is why the IPCC does not simply average CMIP models: it uses observationally constrained assessments and calibrated simple models instead.",
+   "The hot-model paper is Hausfather, Marvel, Schmidt, Nielsen-Gammon & Zelinka (Nature 2022): its advice is to weight models by consistency with observed warming and to report impacts by warming level rather than by year."
+  ]
+ },
+ {
+  "n": 23,
+  "takeaway": "Warming has sped up since about 2015 — most researchers agree on that — but they disagree on whether it is faster than models expected and on how much is due to cleaner air, cloud changes or natural swings.",
+  "terms": [
+   [
+    "°C per decade",
+    "The warming rate; 0.2 was the long-run figure, 0.27–0.35 is the recent one."
+   ],
+   [
+    "Aerosols / aerosol forcing",
+    "Tiny pollution particles (mainly sulphate from coal and ships) that reflect sunlight and cool the planet. Cleaning them up unmasks warming."
+   ],
+   [
+    "IMO 2020",
+    "The International Maritime Organization rule that cut sulphur in ship fuel by ~80 % in 2020, reducing reflective pollution over the oceans."
+   ],
+   [
+    "Planetary albedo",
+    "The fraction of sunlight Earth reflects; record-low albedo in 2023 means the planet absorbed unusually much sunlight."
+   ],
+   [
+    "Low cloud",
+    "Low-altitude cloud reflects sunlight strongly; less of it warms the surface."
+   ],
+   [
+    "Removing ENSO, volcanic and solar signals",
+    "Statistically subtracting known natural influences from the temperature record to see the underlying trend."
+   ],
+   [
+    "Changepoint / acceleration analysis",
+    "Statistical tests for whether and when a trend's slope changed (changepoint) or whether it is curving upward (acceleration, e.g. a quadratic trend fitted grid box by grid box)."
+   ],
+   [
+    "Autocorrelated noise",
+    "Year-to-year variability in which warm years cluster together; it makes real trend changes very hard to detect quickly."
+   ],
+   [
+    "Bayesian spatio-temporal",
+    "A statistical approach that estimates probabilities of change separately for each region of the map."
+   ],
+   [
+    "SSP2-4.5",
+    "The middle-of-the-road scenario many use as the reference for ‘what models expected’."
+   ],
+   [
+    "Pattern effect",
+    "Where the ocean warms (e.g. east Pacific versus west) changes how strongly the atmosphere responds; it links ocean heat uptake to climate sensitivity."
+   ]
+  ],
+  "points": [
+   "Camp 1 (Hansen, Foster & Rahmstorf, Mauritsen): ~0.35 °C/decade since 2013–15, and an energy imbalance that more than doubled in two decades to 1.8 W m⁻² in 2023 — twice what models predict.",
+   "Camp 2 (Forster, Hausfather): 0.27 °C/decade, real but roughly what SSP2-4.5 models expected; the main driver is aerosol decline.",
+   "Camp 3 (Beaulieu): with realistic noise, a 55 % rate increase would be needed to be statistically detectable today.",
+   "Earth 2 angle: the signal is clearest in ocean heat content, the energy imbalance and high-latitude patterns, not in the global mean — so a model that predicts heat content from the interior may see acceleration earlier."
+  ]
+ },
+ {
+  "n": 24,
+  "takeaway": "The ocean sets how fast the surface warms because it soaks up heat — over 90 % of the excess energy — and where it soaks it up changes the planet's feedbacks.",
+  "terms": [
+   [
+    "Transient response",
+    "The warming while the system is still adjusting (i.e. now), as opposed to the eventual equilibrium."
+   ],
+   [
+    "ΔT ≈ F / (λ + κ)",
+    "Warming ≈ forcing divided by (feedback strength + ocean heat-uptake efficiency). Bigger κ (more heat going into the deep ocean) means slower surface warming."
+   ],
+   [
+    "Ocean heat-uptake efficiency (κ)",
+    "How much heat the deep ocean removes per degree of surface warming, in W m⁻² per °C."
+   ],
+   [
+    "Feedback parameter (λ)",
+    "How much extra heat the planet radiates to space per degree of warming; it sets climate sensitivity."
+   ],
+   [
+    "Pattern effect",
+    "Heat taken up in the Southern Ocean or east Pacific produces different cloud responses than heat taken up elsewhere, so κ and λ are entangled."
+   ],
+   [
+    "Committed thermosteric sea-level rise",
+    "Sea water expands as it warms; heat already in the ocean guarantees future rise even after emissions stop."
+   ],
+   [
+    "0–2 000 m",
+    "The depth range Argo floats observe; ‘ocean heat content’ usually means this layer."
+   ],
+   [
+    "Marine heatwave (MHW)",
+    "A period of unusually warm sea temperature at a location, defined statistically (e.g. above the 90th percentile for 5+ days)."
+   ],
+   [
+    "Learned heat-uptake operator",
+    "A machine-learned function that maps surface forcing to how the ocean interior takes up heat."
+   ]
+  ],
+  "points": [
+   "The four tiles: the ocean's warming rate more than doubled (0.14 → 0.32 W m⁻² per decade); a new daily sea-surface record of 21.1 °C in August 2026; marine-heatwave days tripled since 1991; the IPCC projects 2–8× the historical ocean warming this century.",
+   "Earth 2 angle: κ is measured by Argo temperature profiles at depth. A representation that carries the interior can turn the best-constrained quantity (ocean heat / energy imbalance) into the surface number — Samudra-class emulators get the sign of heat-content trends right but underestimate them by 20–50 %, so the operator is within reach but not yet accurate."
+  ]
+ },
+ {
+  "n": 25,
+  "takeaway": "For the next 1–10 years the tools are initialised climate models (the WMO update) and, increasingly, machine-learning short-cuts — none of which yet replaces the physics systems for the global mean.",
+  "terms": [
+   [
+    "Initialised prediction",
+    "Starting a climate model from today's observed ocean and atmosphere state, so it can predict natural swings as well as the forced trend."
+   ],
+   [
+    "DCPP",
+    "Decadal Climate Prediction Project — the coordinated set of such experiments within CMIP."
+   ],
+   [
+    "WMO Lead Centre (Met Office)",
+    "The UK Met Office coordinates the annual multi-institute decadal forecast for the World Meteorological Organization."
+   ],
+   [
+    "Subpolar North Atlantic",
+    "The ocean south of Greenland/Iceland, where ocean memory gives the longest predictability."
+   ],
+   [
+    "Initialisation shock",
+    "A jolt when a model is started from observed data that does not match its own preferred state; it degrades early forecasts."
+   ],
+   [
+    "Model-analog",
+    "Find past simulated states that look like today (from 465 CMIP6 runs) and use what followed them as the forecast."
+   ],
+   [
+    "ANN",
+    "Artificial neural network."
+   ],
+   [
+    "Time-to-threshold",
+    "The forecast year in which 1.5 or 2 °C of warming is reached."
+   ],
+   [
+    "Bias correction",
+    "Statistically removing a model's systematic error."
+   ],
+   [
+    "Out-of-distribution forcing",
+    "A future (collapsing aerosols, net-negative emissions) unlike anything in the training period, where learned models are least trustworthy."
+   ],
+   [
+    "Leave-one-model-out",
+    "Testing an emulator on a climate model it never saw during training."
+   ]
+  ],
+  "points": [
+   "WMO 2026–2030: annual temperatures 1.3–1.9 °C; 86 % chance a year beats 2024; El Niño expected late 2026.",
+   "The ANN of Diffenbaugh & Barnes puts the 1.5 °C crossing at 2033–2035 and 2 °C at 2049–2054 across scenarios — with a substantial probability of 2 °C even under the low scenario.",
+   "Open problems: only ~47 years of satellite data, one or two regime shifts to learn from, no held-out future, and sensitivity that cannot be learned from the model ensemble alone. ML adds most value in the 1–20-year window."
+  ]
+ },
+ {
+  "n": 26,
+  "takeaway": "Section D asks how much CO₂ the ocean will keep absorbing. The surprising fact: the reference estimates are already produced by machine learning — the open problems are bias, the deep ocean, and prediction.",
+  "terms": [
+   [
+    "Surface-flux product",
+    "A gridded map of CO₂ exchange between air and sea, built by statistically filling gaps between ship measurements."
+   ],
+   [
+    "SOCAT",
+    "Surface Ocean CO₂ Atlas: the global database of ship- and buoy-measured surface CO₂, the raw material for every flux product."
+   ],
+   [
+    "pCO₂ / fCO₂",
+    "The partial pressure (or fugacity) of CO₂ in seawater; when it is lower than in the air, the ocean absorbs CO₂."
+   ],
+   [
+    "Interior-carbon inversion",
+    "Estimating how much human CO₂ has accumulated in the deep ocean from repeated ship surveys of water chemistry."
+   ],
+   [
+    "Emergent constraint",
+    "Using a relationship that holds across many climate models, together with an observed quantity, to narrow the projected range."
+   ],
+   [
+    "Initialised decadal skill",
+    "How many years ahead the ocean sink can be predicted when starting from the observed ocean state."
+   ]
+  ],
+  "points": [
+   "Three parts: the current state (Global Carbon Budget 2025 and the model-versus-data disagreement), how the sink is estimated, and how it is projected — including what ML has not done."
+  ]
+ },
+ {
+  "n": 27,
+  "takeaway": "The ocean absorbed 3.4 billion tonnes of carbon in 2024 — nearly 30 % of emissions — but the sink stagnated over 2016–2022 and has only partly rebounded, and data-driven estimates and physics models disagree by a widening margin.",
+  "terms": [
+   [
+    "Global Carbon Budget (GCB)",
+    "The annual accounting of where human CO₂ goes: air, land, ocean. Published each November by well over 100 scientists (GCB2025 has ~135 authors)."
+   ],
+   [
+    "GtC vs GtCO₂",
+    "Billion tonnes of carbon vs billion tonnes of CO₂ (1 GtC = 3.67 GtCO₂)."
+   ],
+   [
+    "fCO₂ products (‘products’)",
+    "Nine statistical or machine-learning reconstructions of ocean CO₂ from SOCAT measurements (seven use neural networks or other ML; one is a linear regression, one a mixed-layer scheme)."
+   ],
+   [
+    "GOBMs",
+    "Ten global ocean biogeochemistry models — physics-based simulators with ocean chemistry."
+   ],
+   [
+    "Atmospheric O₂ (APO) method",
+    "Burning fossil fuels and plant growth consume or release oxygen in fixed ratios to CO₂, but ocean CO₂ uptake does not touch oxygen in the same way. So precise measurements of the slow decline of atmospheric O₂ (relative to N₂) let scientists separate the land sink from the ocean sink — an estimate independent of both ships and models."
+   ],
+   [
+    "Un-adjusted ensembles",
+    "The raw averages before the GCB applies its corrections."
+   ],
+   [
+    "Warm-layer / cool-skin correction",
+    "The top fraction of a millimetre of the ocean is slightly cooler than the water just below, and CO₂ dissolves better in cooler water; correcting for this raises the estimated sink (GCB2025 adds 0.18 GtC/yr, scaled by 7/9 because two products already include it)."
+   ],
+   [
+    "Ocean-borne fraction",
+    "The share of total emissions the ocean absorbs — has stayed near 27 % for decades."
+   ],
+   [
+    "El Niño and the sink",
+    "El Niño reduces upwelling of CO₂-rich water in the Pacific, which normally strengthens the sink."
+   ],
+   [
+    "Non-polar ocean",
+    "50°S–65°N — the part with enough data to assess year by year."
+   ],
+   [
+    "Winter under-sampling",
+    "Ships avoid the stormy Southern Ocean in winter, so the data miss the season when it releases CO₂; statistical fills then overestimate the sink."
+   ],
+   [
+    "Eddy resolution (0.1°)",
+    "A model fine enough to resolve ocean eddies takes up ~10 % more carbon in the Southern Ocean."
+   ]
+  ],
+  "points": [
+   "GCB 2025: 3.2 ± 0.4 GtC/yr for 2015–2024 (29 % of emissions); cumulative 200 GtC since 1850.",
+   "The bar chart is the controversy: the statistical/ML products (teal) show a larger and faster-growing sink than physics models (amber); the atmospheric-oxygen method (purple) sides with the products. GCB now scales the models up 10 %.",
+   "2023 stall: despite El Niño, the sink was 0.27 PgC/yr weaker than expected because of record North Atlantic warmth.",
+   "Data coverage is back to mid-2000s levels — the reconstructions are getting harder, not easier."
+  ]
+ },
+ {
+  "n": 28,
+  "takeaway": "At the surface, the ocean sink is estimated by a family of machine-learning interpolations of sparse ship data; in the interior, by chemical regressions on repeat ship surveys and neural networks that act as ‘virtual sensors’.",
+  "terms": [
+   [
+    "Interpolation",
+    "Filling in a map where there are no measurements, using relationships to variables that are measured everywhere (temperature, salinity, chlorophyll)."
+   ],
+   [
+    "Self-organising map (SOM)",
+    "An unsupervised method that groups the ocean into provinces with similar behaviour; a separate neural network is then fitted per province."
+   ],
+   [
+    "FFNN",
+    "Feed-forward neural network — the basic multilayer network."
+   ],
+   [
+    "SVR, gradient boosting, XGBoost",
+    "Classical machine-learning regressors (support-vector regression and boosted decision trees)."
+   ],
+   [
+    "Cluster-ensemble regression",
+    "Fit many regressions on random clusterings of the data and average them."
+   ],
+   [
+    "MLD",
+    "Mixed-layer depth — how deep the wind-stirred surface layer reaches; controls how much CO₂-rich deep water is exposed."
+   ],
+   [
+    "xCO₂",
+    "The CO₂ mole fraction in the air above the ocean."
+   ],
+   [
+    "Carbonate system (pH, Ω)",
+    "The chemistry of dissolved CO₂: pH is acidity; Ω (omega) is the saturation state that determines whether shells can form."
+   ],
+   [
+    "Hybrid physics + data (LDEO-HPD)",
+    "Take a physics model's output and learn only its errors against the data."
+   ],
+   [
+    "Vision transformer (ViT) product",
+    "The first pCO₂ map produced by a transformer trained on satellite-like inputs."
+   ],
+   [
+    "eMLR(C*)",
+    "Extended multiple linear regression on the tracer C* — a chemical bookkeeping method that isolates human-added carbon from natural variability between two ship surveys."
+   ],
+   [
+    "GLODAP",
+    "Global Ocean Data Analysis Project: the quality-controlled archive of ship-based interior chemistry (1 108 cruises, >1.4 million samples)."
+   ],
+   [
+    "DIC / TA",
+    "Dissolved inorganic carbon and total alkalinity — the two master variables of ocean carbon chemistry."
+   ],
+   [
+    "CANYON-B",
+    "A Bayesian neural network that predicts nutrients and carbon chemistry from temperature, salinity and oxygen — turning an oxygen sensor on a float into a nutrient and CO₂ sensor."
+   ],
+   [
+    "BGC-Argo",
+    "Argo floats fitted with biogeochemical sensors (oxygen, nitrate, pH, chlorophyll); 556 floats carried two or more such sensors in mid-2025, against a target of 1 000."
+   ],
+   [
+    "Revelle factor",
+    "A measure of how much the ocean's chemistry resists further CO₂ uptake; it rises as the ocean absorbs more."
+   ],
+   [
+    "Inversion (atmospheric)",
+    "Working backwards from measured atmospheric CO₂ and winds to infer where the sources and sinks are."
+   ]
+  ],
+  "points": [
+   "All nine GCB ‘products’ are statistical fits to SOCAT (seven of them neural-network or other ML methods) — which is why sampling bias directly becomes sink bias.",
+   "The interior methods find human carbon accumulating ~15 % slower than the rise in atmospheric CO₂ would imply, a first sign of saturating chemistry.",
+   "The independent checks — atmospheric oxygen, inversions — are what the GCB uses to arbitrate between products and models.",
+   "Fine print: the CESM model in the GCB ensemble is the ETH Zurich version with BEC biogeochemistry (not MARBL); the 0.25° CMEMS-LSCE product is Chau et al. 2024 (the 2022 paper is the 1° version); and the ‘pCO₂-Residual’ method is part of the LDEO-HPD product rather than a separate GCB product."
+  ]
+ },
+ {
+  "n": 29,
+  "takeaway": "By 2100 the ocean sink either dwindles to a fifth of today's (low emissions) or rises by more than half (high emissions); it can be predicted 2–6 years ahead from the ocean's physical state — and there is no machine-learning projection of it at all.",
+  "terms": [
+   [
+    "Concentration-driven",
+    "Climate-model runs where atmospheric CO₂ is prescribed rather than computed from emissions."
+   ],
+   [
+    "Buffer capacity",
+    "The ocean's chemical ability to absorb CO₂ without large pH change; it declines as CO₂ accumulates (rising Revelle factor)."
+   ],
+   [
+    "Stratification",
+    "Warmer surface water is lighter and mixes less with the deep, slowing carbon transfer downward."
+   ],
+   [
+    "MOC / ventilation",
+    "The overturning circulation carries surface carbon into the deep (‘ventilating’ the interior); weakening it slows uptake."
+   ],
+   [
+    "Hosing experiment",
+    "Adding fresh water to the North Atlantic in a model to weaken the AMOC and see what happens."
+   ],
+   [
+    "Biological pump",
+    "Plankton fix carbon at the surface and sink; the process moves carbon to depth."
+   ],
+   [
+    "Cumulative uptake",
+    "Total carbon absorbed over a period, e.g. 2020–2100."
+   ],
+   [
+    "ZECMIP / ZEC50",
+    "Zero Emissions Commitment experiments: what happens to temperature in the 50 years after emissions stop (answer: roughly flat)."
+   ],
+   [
+    "SSP5-3.4-OS",
+    "A strong-overshoot scenario in which emissions peak high then go sharply negative; land and ocean then temporarily release carbon."
+   ],
+   [
+    "Perfect-model / potential predictability",
+    "The upper bound on predictability when a model predicts itself; realised skill against real data is lower."
+   ],
+   [
+    "Encoder–decoder ANN post-processing",
+    "A neural network that corrects a physics model's decadal carbon-flux forecast."
+   ],
+   [
+    "ONI",
+    "Oceanic Niño Index — the ENSO state used as a predictor for next year's sink."
+   ],
+   [
+    "O2EMU",
+    "A 2026 emulator that replaces a model's oxygen scheme with learned relationships, shrinking model disagreement 70 %."
+   ],
+   [
+    "mCDR / OAE / MRV",
+    "Marine carbon-dioxide removal; ocean alkalinity enhancement (adding minerals to absorb more CO₂); measurement, reporting and verification."
+   ]
+  ],
+  "points": [
+   "Projection: 0.6 GtC/yr by 2100 under low emissions, peaking at 5.4 around 2080 under high — driven by chemistry, warming and circulation.",
+   "Prediction: ~2 years of skill for the global flux, up to 6 in multi-model systems; skill comes from the initialised physics (heat, circulation), not the biology.",
+   "An ML post-processor halves the year-1 error of a physics forecast — the pattern seen elsewhere: ML wins as a corrector, not yet as a projector.",
+   "Earth 2 angle: four problems (gap-filling bias, trend-vs-variability attribution, surface-vs-interior closure, regional decadal skill) all reduce to having a consistent latent of physics, colour and interior chemistry."
+  ]
+ },
+ {
+  "n": 30,
+  "takeaway": "Section E is the AMOC — the Atlantic's great overturning current — where the honest summary is that direct measurements are only two decades old and the field is split on whether it has weakened at all.",
+  "terms": [
+   [
+    "AMOC",
+    "Atlantic Meridional Overturning Circulation: warm salty water flows north near the surface, cools and sinks near Greenland, and returns south at depth. It carries about a petawatt of heat toward Europe."
+   ],
+   [
+    "Decline vs hiatus",
+    "Whether the AMOC has been weakening for decades (decline) or has merely paused after a short drop (hiatus)."
+   ],
+   [
+    "Tipping",
+    "An abrupt, hard-to-reverse switch to a collapsed state, which simple models suggest is possible if the North Atlantic freshens enough."
+   ],
+   [
+    "Fingerprint",
+    "An indirect indicator (e.g. a pattern of sea-surface temperature) that tracks the AMOC when direct measurements are unavailable."
+   ],
+   [
+    "Early-warning signal (EWS)",
+    "A statistical sign that a system is losing stability — rising variance or slower recovery from bumps — used to guess how close a tipping point is."
+   ]
+  ],
+  "points": [
+   "Three parts: what is actually measured and by which arrays; the projection debate between the ‘weakened but stable’ and ‘on tipping course’ camps; and how people try to predict it, including the first machine-learning reconstructions."
+  ]
+ },
+ {
+  "n": 31,
+  "takeaway": "The one direct 20-year record shows the AMOC at 17 million cubic metres per second with a marginally significant weakening of 1 Sv per decade; whether it declined before 2004 depends entirely on which indirect fingerprint you trust.",
+  "terms": [
+   [
+    "RAPID-MOCHA-WBTS",
+    "The mooring array across the Atlantic at 26.5°N (Florida to Africa) that has measured the AMOC continuously since April 2004."
+   ],
+   [
+    "Sv (sverdrup)",
+    "One million cubic metres per second. The AMOC is ~17 Sv; the Amazon is ~0.2 Sv."
+   ],
+   [
+    "Standard deviation (SD) 2.8 Sv",
+    "The typical year-to-year wobble — large compared with the trend, which is why detection takes decades."
+   ],
+   [
+    "Significant at 95 % (‘only marginally’)",
+    "The trend passes the usual statistical test, but only just: Volkov et al. 2024 call the corrected 2004–22 trend ‘only marginally significant’."
+   ],
+   [
+    "Signal-to-noise ratio",
+    "Trend divided by natural variability; above 2 counts as a clear detection — not expected before the early 2040s (2042 with wind-driven noise removed, 2052 for the raw series)."
+   ],
+   [
+    "OSNAP",
+    "A second array across the subpolar North Atlantic (since 2014) — no trend in its 8 years."
+   ],
+   [
+    "MOVE, SAMBA, Line W",
+    "Other arrays: MOVE at 16.5°N (run by Scripps), SAMBA at 34.5°S, Line W off New England. The 34.5°S freshwater numbers on the slide come from AXMOC, a product built from Argo, XBT/CTD and altimetry in the SAMBA region."
+   ],
+   [
+    "Deep western boundary current",
+    "The concentrated southward flow of cold deep water along the American continental slope — the return leg of the AMOC."
+   ],
+   [
+    "Eastern-boundary compensation",
+    "A decline on the west side partly offset by changes on the east side, so the total may change less."
+   ],
+   [
+    "Florida Current cable",
+    "Electrical measurements across an undersea telephone cable have tracked the Florida Current since 1982; a geomagnetic correction in 2024 shrank the apparent AMOC trend by ~40 %."
+   ],
+   [
+    "Freshwater transport (F_ovS)",
+    "How much fresh water the overturning circulation carries across 34.5°S; a southward (negative) value — observed as −0.15 ± 0.08 Sv by Pita et al. 2024 — is the classic sign that the AMOC could have two stable states. The total freshwater transport (−0.02 Sv) includes the gyre part and is not the diagnostic."
+   ],
+   [
+    "Heat-flux fingerprint",
+    "Inferring the AMOC from the air–sea heat exchange north of a latitude, calibrated on climate models."
+   ],
+   [
+    "Cold blob / SST fingerprint",
+    "The stubbornly cool patch south of Greenland plus a warming Gulf Stream, interpreted as a sign of weakening."
+   ],
+   [
+    "Proxy synthesis",
+    "Reconstructions from sediment cores, corals and shells going back centuries."
+   ],
+   [
+    "Water-mass transformation",
+    "Reconstructing overturning from how much surface water is made dense enough to sink, computed from heat and freshwater fluxes."
+   ],
+   [
+    "Reanalyses (GloSea, ORAS5, ECCO)",
+    "Ocean state estimates that disagree with each other on multidecadal AMOC trends."
+   ]
+  ],
+  "points": [
+   "The four tiles: 17.0 ± 2.8 Sv (data version 2023.1, April 2004–January 2023); −1.0 Sv/decade (significant at 95 %, ‘only marginally’ in Volkov's corrected series); OSNAP 16.5 Sv with no trend; signal-to-noise > 2 only in the early 2040s.",
+   "New in 2026: the western-boundary synthesis (Xing et al.) finds a consistent deep decline from 16.5° to 42.5°N — but the west side is not the whole AMOC.",
+   "Against it: Terhaar et al. (2025) find no decadal decline since the 1960s from heat fluxes; the SST/proxy fingerprints have been challenged as forcing-dependent.",
+   "Nobody has detected a forced decline in the direct record with high confidence; the 2004–23 trend is about what CMIP6 models predict.",
+   "Terhaar's heat-flux reconstruction has an uncertainty of ±2 Sv (2σ), and Rahmstorf & Caesar's Bayesian ‘opinion’ preprint was declined by the Ocean Science editor after two negative referee reports — the AMOC-history debate is as much about methods as about data."
+  ]
+ },
+ {
+  "n": 32,
+  "takeaway": "The IPCC expects a weakening but not a collapse this century; one camp of modellers argues the winds will keep it alive, another that it is on course to tip — possibly near 2 °C if CO₂ rises fast — and the popular statistical collapse dates do not survive scrutiny.",
+  "terms": [
+   [
+    "Very likely / medium confidence",
+    "IPCC calibrated language: ≥90 % probability; moderate evidence and agreement."
+   ],
+   [
+    "Abrupt collapse",
+    "A switch to a state with almost no overturning, within decades."
+   ],
+   [
+    "4×CO₂ / abrupt-4×CO₂",
+    "An idealised experiment that quadruples CO₂ instantly to test model responses."
+   ],
+   [
+    "Southern Ocean upwelling",
+    "Winds around Antarctica pull deep water to the surface, which must be replaced — a mechanism that can sustain some overturning even when North Atlantic sinking stops."
+   ],
+   [
+    "Pacific MOC",
+    "An overturning cell that emerges in the Pacific in many models when the Atlantic one weakens."
+   ],
+   [
+    "Density-driven vs wind-driven",
+    "The part of the AMOC powered by sinking cold water versus the part pulled by winds; critics say only the density-driven part matters for climate."
+   ],
+   [
+    "Non-eddying / 0.1° POP",
+    "Whether the ocean model resolves eddies; POP is a US ocean model run at 0.1° in the tipping studies."
+   ],
+   [
+    "Greenland runoff",
+    "Meltwater freshening the North Atlantic; newer eddy-resolving studies find its effect on the AMOC modest."
+   ],
+   [
+    "Quasi-equilibrium hosing",
+    "Adding fresh water extremely slowly so the model stays near balance, to find the exact tipping threshold."
+   ],
+   [
+    "Rate-induced tipping",
+    "Collapse caused by how fast the forcing changes, not just how large it gets: a fast CO₂ rise can tip a system that a slow rise would not."
+   ],
+   [
+    "ppm per year",
+    "Parts per million of CO₂ added per year; the real world is at ~2.6 ppm/yr."
+   ],
+   [
+    "Noise-induced tipping",
+    "Random weather variability pushing the system over the edge even after CO₂ stabilises."
+   ],
+   [
+    "Deep mixing / convection",
+    "Winter cooling makes surface water dense enough to sink in the Labrador, Irminger and Nordic seas — the engine of the AMOC."
+   ],
+   [
+    "Committed collapse",
+    "A collapse that will happen from warming already in the system, even with no further emissions."
+   ],
+   [
+    "Saddle-node bifurcation",
+    "The mathematical shape of a tipping point where a stable state disappears."
+   ],
+   [
+    "Variance / autocorrelation (statistical EWS)",
+    "Rising wobble and slower recovery in a time series, interpreted as approaching a tipping point."
+   ],
+   [
+    "HadISST, HadCRUT5, ERSSTv5",
+    "Three different sea-surface-temperature datasets; the tipping-date method gives wildly different answers depending on which is used."
+   ],
+   [
+    "Bistable regime",
+    "A state in which both a strong and a collapsed AMOC are stable, so a push can flip it."
+   ],
+   [
+    "Sub-polar gyre convection collapse",
+    "A smaller, faster tipping element: shutdown of sinking in the gyre south of Greenland, without a full AMOC collapse."
+   ]
+  ],
+  "points": [
+   "Baseline: very likely weakening (24–39 % by 2100 across CMIP6), medium confidence of no collapse before 2100.",
+   "‘Weakened but stable’: Baker et al. (Nature 2025) — Southern Ocean winds sustain 2–13 Sv even under extreme forcing.",
+   "‘On tipping course’: van Westen et al. — freshwater indicator falling; collapse survives at 0.1°; August 2026: a fast CO₂ rise can tip the AMOC near +2 °C.",
+   "Statistical tipping dates (Ditlevsen: best estimate 2057–2065, 95 % interval 2037–2109 in the published paper; 2025–2095 in the press release) shift by centuries with dataset choice — treat them as unreliable.",
+   "Where the camps really disagree: model freshwater bias, eddies and run length, whether forcing rate matters, and whether the sub-polar gyre tips first."
+  ]
+ },
+ {
+  "n": 33,
+  "takeaway": "Predicting the AMOC means predicting things that correlate with it — subpolar heat content, coastal sea level, freshwater indicators — and machine learning has so far contributed reconstructions of its current state, not forecasts.",
+  "terms": [
+   [
+    "DePreSys, CESM-DPLE",
+    "The UK Met Office and US NCAR decadal prediction systems."
+   ],
+   [
+    "US East-Coast sea level",
+    "Coastal sea level rises when the AMOC weakens; it is predictable 3–5 years ahead and serves as an AMOC proxy."
+   ],
+   [
+    "Physics-based indicators",
+    "Quantities theory says should change before a collapse: the 34°S freshwater transport, freshwater convergence in the eastern subpolar gyre, the Gulf Stream's latitude, mixed-layer depth in the sinking regions."
+   ],
+   [
+    "Optimal observation locations",
+    "Where sensors should be placed to detect early-warning signals most efficiently."
+   ],
+   [
+    "Graph neural network on Argo profiles",
+    "A network that takes the irregular scatter of float profiles as nodes of a graph and outputs the transport at 26.5°N."
+   ],
+   [
+    "VIKING20X",
+    "A high-resolution ocean model used to generate training data for the reconstruction."
+   ],
+   [
+    "Explained variance (R²)",
+    "The fraction of the variability the reconstruction captures; 0.8 at seasonal scale is good, but skill drops at decadal scale for lack of training samples."
+   ],
+   [
+    "Sim-to-real gap",
+    "A model trained on simulation may not transfer to real observations."
+   ],
+   [
+    "Koopman embedding",
+    "A learned transformation in which the system's dynamics become approximately linear, useful for detecting changes in stability."
+   ],
+   [
+    "Transition probability",
+    "Instead of a single collapse date, the chance of collapse within a window, updated as data arrive."
+   ]
+  ],
+  "points": [
+   "Initialised physics systems have skill for subpolar heat content 2–10 years out; the AMOC itself is rarely verified because the record is too short.",
+   "Wölker et al. (2025): a graph NN on Argo profiles recovers ~80 % of the seasonal variance at 26.5°N — an array-independent estimate.",
+   "ML tipping classifiers beat classical early-warning statistics inside models but have no observational validation; no ML emulator with a validated AMOC exists.",
+   "Earth 2 angle: an interior-ocean representation could give transport at any latitude (including 34.5°S where the key indicator lives), separate boundary shifts from basin-wide change, and track physical indicators jointly — verified against the two quantities with proven multi-year skill."
+  ]
+ },
+ {
+  "n": 34,
+  "takeaway": "Section F asks whether the living ocean can be predicted. Three different problems hide under that question — estimating the present state, forecasting a season ahead, and projecting a century out — and they have very different answers.",
+  "terms": [
+   [
+    "Retrieval / estimation",
+    "Working out what the biology is doing now from indirect measurements (satellite colour, oxygen sensors)."
+   ],
+   [
+    "Seasonal forecasting",
+    "Predicting plankton, oxygen or marine heatwaves months ahead."
+   ],
+   [
+    "Centennial projection",
+    "What climate models say the biosphere looks like in 2100."
+   ],
+   [
+    "Chlorophyll (chl)",
+    "The green pigment in plankton, visible from space — the only biological variable with a continuous global daily record, since SeaWiFS in 1997 (~29 years)."
+   ],
+   [
+    "NPP (net primary production)",
+    "How much carbon plankton fix by photosynthesis, minus what they respire; the base of the ocean food web."
+   ],
+   [
+    "Ocean-colour foundation model",
+    "A large network pre-trained on satellite ocean-colour imagery and adapted to tasks such as estimating chlorophyll."
+   ]
+  ],
+  "points": [
+   "Three parts: what is predictable and for how long; what process-based models and the climate-model ensemble say about 2100 (acidity is predictable, productivity is not even agreed in sign); and where machine learning has actually landed."
+  ]
+ },
+ {
+  "n": 35,
+  "takeaway": "Ocean biology is predictable only where slow physics feeds it: a season for chlorophyll in most places, up to two years in the North Atlantic, over a decade for temperature and oxygen at depth — and today's models and forecasts use almost none of that subsurface memory.",
+  "terms": [
+   [
+    "Marine heatwave (MHW)",
+    "Anomalously warm sea temperature persisting for days to months; the most predictable biological stressor because it is really a physics quantity."
+   ],
+   [
+    "NMME",
+    "A multi-model ensemble of seasonal physics forecasts (73 members here)."
+   ],
+   [
+    "Ωarag extremes",
+    "Episodes of low aragonite saturation — water corrosive to shells."
+   ],
+   [
+    "Winter re-emergence",
+    "Nutrient anomalies stored below the summer mixed layer come back to the surface next winter, giving a second season of predictability."
+   ],
+   [
+    "Nutrient-limited vs light-limited",
+    "Where growth is capped by nutrient supply (predictable, tied to ocean physics) versus by light or mixed-layer depth (not predictable beyond weeks)."
+   ],
+   [
+    "Perfect-model predictability",
+    "How far ahead a model can predict itself — an upper bound, not achieved skill."
+   ],
+   [
+    "Trend-dominated",
+    "When the long-term trend is so strong (as for acidity) that a forecast is ‘skilful’ just by following it."
+   ],
+   [
+    "Rrs (remote-sensing reflectance)",
+    "The raw colour spectrum a satellite measures; multivariate colour trends emerge faster than chlorophyll trends."
+   ],
+   [
+    "Time of emergence",
+    "How many years of data are needed before a climate-change trend stands out from natural variability."
+   ],
+   [
+    "PISCES",
+    "A widely used ocean biogeochemistry model (French)."
+   ],
+   [
+    "Nitracline / OMZ",
+    "The depth where nitrate concentration rises sharply; oxygen-minimum zones at mid-depth."
+   ],
+   [
+    "Chlorophyll-only assimilation",
+    "The operational system corrects itself using only satellite surface chlorophyll; nothing constrains the interior."
+   ]
+  ],
+  "points": [
+   "Skill horizons: MHWs ~2 months nearly everywhere, 6–12 in some regions; chlorophyll one season (12 months in the tropical Pacific, 24 in the North Atlantic); NPP 1–3 years where nutrient-limited; interior temperature/oxygen/pH >10 years below the thermocline, except 3–5 years in the tropical Pacific and Indian Oceans.",
+   "The operational Copernicus system forecasts the full 3-D biogeochemistry 10 days ahead, but its nitracline is 30 m too shallow and its oxygen-minimum zones too oxygenated — what surface-only assimilation cannot fix.",
+   "The gap in one sentence: every source of seasonal-plus biological skill is subsurface, yet ML chlorophyll forecasting is trained on surface colour alone."
+  ]
+ },
+ {
+  "n": 36,
+  "takeaway": "For 2100 the climate-model ensemble agrees on acidity (a near-mechanical result of CO₂) and on the direction of warming, oxygen loss and nutrient decline — but cannot even agree on the sign of the change in ocean productivity.",
+  "terms": [
+   [
+    "NPZD model",
+    "Nutrient–phytoplankton–zooplankton–detritus: the classic structure of ocean ecosystem models embedded in climate models."
+   ],
+   [
+    "Tracers",
+    "Quantities the model carries and transports (nitrate, oxygen, carbon, plankton biomass…); 20–50 of them in modern models."
+   ],
+   [
+    "Phytoplankton / zooplankton classes",
+    "Plankton grouped into a few functional types (e.g. diatoms, small phytoplankton) rather than species."
+   ],
+   [
+    "Surface pH −0.44",
+    "A large acidification: pH is logarithmic, so −0.44 is roughly a 175 % increase in acidity."
+   ],
+   [
+    "mmol m⁻³",
+    "Millimoles per cubic metre — concentration units for oxygen and nutrients."
+   ],
+   [
+    "Inter-model SD straddles zero",
+    "The spread between models is larger than the average change, so the ensemble does not know whether productivity rises or falls."
+   ],
+   [
+    "FishMIP / marine ecosystem models (MEMs)",
+    "A project running nine fish/ecosystem models on climate-model output to project animal biomass."
+   ],
+   [
+    "Cells flipped sign",
+    "Grid boxes where the projected direction of change reversed between CMIP5 and CMIP6 forcing — about 29 % of them (15 % went from decrease to increase, 14 % the reverse)."
+   ],
+   [
+    "SMYLE, SPEAR, NWA12",
+    "US seasonal-to-multiyear prediction systems and a high-resolution North-West Atlantic downscaling."
+   ],
+   [
+    "Downscaling (regional)",
+    "Running a fine regional ocean model driven by a coarse global forecast."
+   ],
+   [
+    "SAM2 / Kalman filter",
+    "Data-assimilation schemes that blend observations into the running model."
+   ],
+   [
+    "Climatological relaxation",
+    "Gently nudging model nutrients and oxygen toward long-term averages to stop them drifting — an admission that observations do not constrain them."
+   ]
+  ],
+  "points": [
+   "Kwiatkowski et al. (13 CMIP6 models): pH −0.44 ± 0.005; SST +3.5 °C; subsurface oxygen −13 mmol m⁻³; NPP −3 ± 9 % under high emissions — and the NPP uncertainty grew relative to CMIP5.",
+   "FishMIP: marine animal biomass −7 % (low) to −19 % (high emissions) by 2099, excluding fishing.",
+   "Operational reality: seven Copernicus production centres, chlorophyll-only assimilation, and AI prediction ‘now under testing in different MFCs but not yet operational’.",
+   "Ocean physics is the carrier of biological predictability; the biology adds noise and unresolved process uncertainty.",
+   "The S2S bottleneck paper is Minobe et al. 2022 (Frontiers in Marine Science): most subseasonal-to-seasonal projects release only sea-surface temperature, which throttles ecological forecasting that needs mixed-layer depth, currents and subsurface fields."
+  ]
+ },
+ {
+  "n": 37,
+  "takeaway": "Machine learning in marine biogeochemistry is mature for estimating the present state — satellite retrieval and ‘virtual sensors’ — but forecasting is regional or one-dimensional, and internal test scores have been shown to flatter the deep-learning methods.",
+  "terms": [
+   [
+    "Granite-Geospatial-Ocean",
+    "IBM's ocean-colour foundation model: a vision transformer pre-trained on half a million Sentinel-3 image patches, then fine-tuned on only ~200 in-situ measurements."
+   ],
+   [
+    "Sentinel-3 OLCI / SLSTR",
+    "European satellite instruments measuring ocean colour and sea-surface temperature."
+   ],
+   [
+    "Longhurst provinces",
+    "A classic division of the ocean into ~54 ecological regions (Longhurst); Granite-Ocean uses a finer 83-region subdivision."
+   ],
+   [
+    "HPLC chlorophyll",
+    "Laboratory-measured chlorophyll from water samples — the ground truth."
+   ],
+   [
+    "SSIM",
+    "Structural similarity index — an image-quality metric; higher means better spatial structure."
+   ],
+   [
+    "Few-shot fine-tuning",
+    "Adapting a pre-trained model with very few labelled examples."
+   ],
+   [
+    "Virtual sensor",
+    "A neural network that infers an unmeasured variable (nitrate, pH) from measured ones (temperature, salinity, oxygen)."
+   ],
+   [
+    "Peru upwelling",
+    "A region where CANYON-B's global fit fails badly, motivating regional retraining."
+   ],
+   [
+    "GOBAI-O₂",
+    "A gridded monthly oxygen product to 2 km depth built by random forests and neural networks on ~1 000 oxygen-equipped Argo floats (138 000 profiles) plus 393 ship cruises from GLODAP."
+   ],
+   [
+    "NCP / export",
+    "Net community production and carbon export — the carbon the ecosystem sends to depth."
+   ],
+   [
+    "ERSEM, BAMHBI",
+    "European shelf-sea and Black Sea ecosystem models (52 and 34 state variables). The Black Sea emulator takes 16 input fields and predicts one target at a time (chlorophyll or a nutrient) — it does not emulate all 34."
+   ],
+   [
+    "LSTM",
+    "Long short-term memory network — a recurrent network for time series."
+   ],
+   [
+    "Neural-BGC",
+    "An observation-driven emulator of biogeochemistry coupled to a physics model."
+   ],
+   [
+    "Ocean-E2E",
+    "A hybrid: a differentiable advection scheme (physics) with neural data assimilation, for marine heatwaves."
+   ],
+   [
+    "BSS, SEDI, CSI",
+    "Brier skill score, symmetric extremal dependence index, critical success index — scores for probabilistic and extreme-event forecasts."
+   ],
+   [
+    "LME",
+    "Large marine ecosystem — 66 standard coastal regions."
+   ],
+   [
+    "DINEOF vs DINCAE",
+    "A classical gap-filling method (empirical orthogonal functions) versus a convolutional autoencoder; the classical one won against independent field data."
+   ],
+   [
+    "Blocked cross-validation",
+    "Holding out whole years or regions when testing, to avoid leakage from neighbouring data."
+   ],
+   [
+    "tinyVAST",
+    "An existing statistical spatio-temporal model for fisheries that CNNs failed to beat."
+   ]
+  ],
+  "points": [
+   "Granite-Ocean is the existence proof that a self-supervised ocean backbone can be adapted with O(100) labels — but it is surface-only and does retrieval, not forecasting.",
+   "Regional emulators (Black Sea U-Net; ERSEM LSTM) run in under a second on one GPU (the physics model needs about an hour on 192 CPU cores per model year) and even beat the parent model's forecast skill; the global NEMO-coupled emulator was announced and then withdrawn.",
+   "Caution from Mehdipour et al.: the deep-learning gap-filler won cross-validation but lost against independent measurements. Validate on held-out floats and cruises.",
+   "No general marine-ecosystem foundation model exists; the PACE hyperspectral satellite (2024) plus BGC-Argo is a new data regime nobody has trained on jointly."
+  ]
+ },
+ {
+  "n": 38,
+  "takeaway": "Section G surveys the building blocks a new model can stand on: existing Earth-system foundation models, the data that is actually available, and the benchmarks that would judge it.",
+  "terms": [
+   [
+    "Foundation model",
+    "A large model pre-trained once on broad data with a generic objective, then adapted to many specific tasks. The value is reuse: one expensive training, many cheap applications."
+   ],
+   [
+    "Missingness handling",
+    "How a model copes with inputs that are absent — a satellite gap, an ocean depth with no float. Traditional networks need every input every time; 2026 models learn special tokens for ‘not observed’."
+   ],
+   [
+    "Latent-space forecasting",
+    "Running the forecast on the model's compressed internal representation rather than on the raw grid — faster and a natural home for a shared embedding."
+   ],
+   [
+    "Digital twin",
+    "A very high-resolution simulation of the Earth meant to be queried like a replica; the EU's Destination Earth programme is the largest."
+   ],
+   [
+    "Benchmark",
+    "A fixed dataset plus scoring rules that let different models be compared fairly."
+   ]
+  ],
+  "points": [
+   "Three parts: the representation models themselves (what they are trained to do, how they cut the data into tokens, what internal representation they expose); the latent-space and km-scale trends; and the data landscape and benchmark ecosystem — with the recurring finding that the ocean interior is nobody's training input."
+  ]
+ },
+ {
+  "n": 39,
+  "takeaway": "Today's Earth-system foundation models almost all pre-train by forecasting the next step; the 2026 novelty is handling many data sources and missing inputs, not sheer size — and none of them touches the ocean interior.",
+  "terms": [
+   [
+    "Pretraining objective / pretext task",
+    "The generic task a model is trained on before it is specialised. ‘Next-step forecasting’ = predict the state 6 hours ahead; ‘masked reconstruction’ = hide parts of the input and fill them in."
+   ],
+   [
+    "Tokenisation",
+    "How the data is cut into the pieces the network processes — image patches, per-variable tokens, station points. It determines what the model can ingest."
+   ],
+   [
+    "Exposed latent",
+    "Whether the model's internal representation is available for other tasks to use, or hidden inside a single-purpose pipeline."
+   ],
+   [
+    "Corpus",
+    "The pile of training data."
+   ],
+   [
+    "Per-variable tokens with cross-attention",
+    "Each physical variable (temperature, wind…) becomes its own token stream; attention layers let them exchange information. Lets a model accept any subset of variables."
+   ],
+   [
+    "Statistical (ensemble) loss",
+    "Training against a distribution of outcomes rather than a single target, so the model learns uncertainty."
+   ],
+   [
+    "Perceiver / 3 latent pressure levels",
+    "Aurora compresses any number of input variables and vertical levels into a fixed small set of internal levels."
+   ],
+   [
+    "MERRA-2",
+    "NASA's atmospheric reanalysis (160 variables), used to train Prithvi WxC."
+   ],
+   [
+    "113 B params / 65 536 GPUs",
+    "ORBIT's scale: 113 billion parameters trained on 49 152 GPUs of the Frontier supercomputer; the follow-up ORBIT-2 (10 billion parameters) scaled to 65 536 GPUs — a systems milestone more than a skill one."
+   ],
+   [
+    "Learnable NaN tokens",
+    "ESFM's device: a special learned vector that stands in for ‘this patch was not observed’."
+   ],
+   [
+    "Multi-resolution patch embedding",
+    "Accepting inputs at several grid spacings (1.5° down to 0.05°) in one model."
+   ],
+   [
+    "Axial inter-variable attention",
+    "Attention applied along the variable axis, so different physical quantities can inform each other."
+   ],
+   [
+    "Station tokens",
+    "Individual weather stations fed in as points, not gridded."
+   ],
+   [
+    "CC BY-NC-SA / MIT",
+    "CC BY-NC-SA allows non-commercial reuse with attribution and share-alike; MIT allows any use. ESFM's code and weights are MIT (the CC BY-NC-SA licence is only on the paper text)."
+   ],
+   [
+    "WorldTensor",
+    "A 2026 harmonised dataset (757 variables, 1900–2025) meant as pre-training material — no model yet."
+   ],
+   [
+    "MIM + distillation",
+    "Masked image modelling plus learning from a teacher model."
+   ],
+   [
+    "Hypernetwork patch embed",
+    "A small network that generates the input layer on the fly so any sensor's bands can be ingested."
+   ],
+   [
+    "Embedding field (AlphaEarth)",
+    "A precomputed 64-number description of every 10 m pixel of land and coastal water per year — the land world's closest analogue to what Earth 2 wants for the ocean."
+   ],
+   [
+    "Contrastive / JEPA",
+    "Self-supervised methods that learn by comparing or predicting representations rather than raw pixels; common in vision and robotics, absent at Earth-system scale."
+   ]
+  ],
+  "points": [
+   "Lineage: flexible encoders so one backbone ingests heterogeneous inputs (Aurora, ESFM); forecasting as the pretext task; 2026 work attacking missingness and multi-source data.",
+   "ESFM (ETH / MeteoSwiss / Swiss Data Science Center, April 2026) is the closest multi-source design — pre-trained on CMIP6 then ERA5, with NaN tokens that let it be fine-tuned on sparse MODIS and station data — but it is atmosphere-only.",
+   "The land models in the last row (AlphaEarth, TerraMind) are the ones Earth 2 was benchmarked against on 31 August; they publish explicit embeddings, which none of the atmosphere models do.",
+   "WorldTensor's 757 ‘units’ are 658 variable families plus 99 static layers drawn from a few dozen source products across 14 domains — a useful substrate, but no model has been trained on it yet."
+  ]
+ },
+ {
+  "n": 40,
+  "takeaway": "Two trends decide what the next representation model will train on: forecasting in a learned latent space, and kilometre-scale coupled simulations that are about to produce the first eddy-resolving multi-decade archive.",
+  "terms": [
+   [
+    "Autoencoder",
+    "A network that compresses data to a small latent and reconstructs it; the latent is the representation."
+   ],
+   [
+    "Transformer diffusion in latent space",
+    "Run the generative forecast on the compressed representation rather than the full grid — much cheaper."
+   ],
+   [
+    "GeoRoPE",
+    "A positional encoding adapted to the sphere."
+   ],
+   [
+    "Field-space attention",
+    "Attention that operates on continuous fields rather than fixed grids, so resolution can change."
+   ],
+   [
+    "Zero-shot super-resolution",
+    "Producing finer output than the training data without extra training."
+   ],
+   [
+    "~3 000× compression",
+    "cBottle stores a global 5 km atmospheric state in 1/3000 of the raw size."
+   ],
+   [
+    "Latent conditioning pathway",
+    "Where Aurora 1.5 injects noise to make an ensemble — the latent used as the uncertainty interface."
+   ],
+   [
+    "Koopman / LIM",
+    "Methods that find coordinates in which dynamics are linear; classical linear inverse models are the statistical ancestors."
+   ],
+   [
+    "Destination Earth (DestinE)",
+    "The EU programme building digital twins of the Earth; Phase 3 runs mid-2026 to mid-2028 with an explicit AI Earth-system-model goal."
+   ],
+   [
+    "Climate DT",
+    "DestinE's climate digital twin: ICON at 5 km, IFS-NEMO at 4.5 km / 1/12° ocean, IFS-FESOM at ~5 km, 1990–2040."
+   ],
+   [
+    "HEALPix",
+    "An equal-area pixelisation of the sphere; the storage grid for these archives."
+   ],
+   [
+    "Storylines",
+    "Scenario runs exploring specific ‘what if’ futures rather than a full ensemble."
+   ],
+   [
+    "Atlas, StormScope, HealDA, CorrDiff",
+    "NVIDIA's open Earth-2 models: 15-day forecast, km-scale nowcast, generative data assimilation, diffusion downscaler."
+   ],
+   [
+    "IFS 50r1, NEMO4-SI³",
+    "ECMWF's May 2026 physics upgrade with a new ocean and sea-ice model and fully coupled data assimilation."
+   ],
+   [
+    "ERA6",
+    "The successor reanalysis to ERA5, in production 2026, initialised from the new ORAS6 ocean reanalysis."
+   ],
+   [
+    "nextGEMS / ICON",
+    "European storm-resolving global simulations at ~5 km."
+   ],
+   [
+    "Parameterisation imprint",
+    "Biases inherited from the simplified physics in coarse models; km-scale data resolves the processes instead."
+   ]
+  ],
+  "points": [
+   "Latent diffusion separates ‘what is a compact state’ from ‘how does it evolve’ — exactly the seam where a multi-sphere embedding plugs in.",
+   "Destination Earth's Climate DT is the first multi-decadal km-scale coupled archive: ~100 GB per simulated day per model. Storage becomes the bottleneck, which latent compression answers.",
+   "ORAS6 has already been used to train ECMWF's data-driven models and seeds ERA6; the ecosystem is now producing data with ML consumers in mind."
+  ]
+ },
+ {
+  "n": 41,
+  "takeaway": "Only three kinds of data reach the ocean interior — ocean reanalyses, Argo and ship point measurements, and coupled-model output — and every current foundation model trains only on the gridded members of this list, never on the point data.",
+  "terms": [
+   [
+    "Reanalysis",
+    "A best reconstruction of the past made by blending observations into a physics model; gridded, complete, but inheriting the model's biases."
+   ],
+   [
+    "ERA5 / ERA6, MERRA-2, JRA-3Q",
+    "Atmospheric reanalyses from Europe, NASA and Japan. ERA6 (in production since March 2026, first decades due end-2027) will be about twice as fine as ERA5 (~14 km vs 31 km)."
+   ],
+   [
+    "ORAS5 / ORAS6, GLORYS12",
+    "Ocean reanalyses (ECMWF and Mercator) — the main gridded sources of interior temperature, salinity and currents."
+   ],
+   [
+    "UFS-Replay, OM4/CM4, E3SMv3",
+    "US coupled reanalysis and model outputs used to train specific emulators."
+   ],
+   [
+    "Argo core / Deep / BGC",
+    "Floats profiling to 2 000 m (core), to 4–6 km (Deep), and with biogeochemical sensors (BGC). ~4 150 floats in total; 556 BGC; 219 Deep against a target of 1 200."
+   ],
+   [
+    "SOCAT, GLODAP",
+    "Surface CO₂ and interior chemistry databases (see slide 28)."
+   ],
+   [
+    "RAPID, OSNAP, MOVE, SAMBA",
+    "The overturning mooring arrays (slide 31): RAPID since 2004, OSNAP since 2014, MOVE since 2000 (Scripps), SAMBA partly since 2009 and fully since 2014."
+   ],
+   [
+    "OISST, OSTIA, OSI-SAF",
+    "Sea-surface temperature and sea-ice products used as verification standards."
+   ],
+   [
+    "SWOT, Sentinel-3/-6, PACE, NISAR",
+    "New satellites: wide-swath sea level, colour/SST/altimetry, hyperspectral ocean colour (2024), L-band radar (2025)."
+   ],
+   [
+    "OC-CCI, GlobColour",
+    "Merged multi-satellite ocean-colour records."
+   ],
+   [
+    "Amon / Omon",
+    "CMIP output tables: monthly atmosphere and monthly ocean variables (e.g. fgco2 = air–sea CO₂ flux, msftmz = overturning streamfunction, intpp = primary production)."
+   ],
+   [
+    "PB (petabyte)",
+    "A million gigabytes; CMIP6 is ~16 PB of distinct data (~28 PB with replicas)."
+   ]
+  ],
+  "points": [
+   "The ‘Interior?’ column is the point of the slide: yes only for the reanalyses, the point data, the arrays and model output.",
+   "Point data are small in bytes but unique in content — Argo is the only observation of the interior at scale — and no model ingests them directly.",
+   "SWOT, PACE and BGC-Argo together form a new data regime that no pre-trained backbone exploits jointly."
+  ]
+ },
+ {
+  "n": 42,
+  "takeaway": "Benchmarks exist for medium-range weather, for weeks 3–4, and now for ten-day ocean forecasts — but nothing spans the coupled system across time scales, and nothing tests a representation model on an ocean-state task.",
+  "terms": [
+   [
+    "WeatherBench 2, ChaosBench",
+    "The standard medium-range and sub-seasonal atmospheric benchmarks."
+   ],
+   [
+    "AI Weather Quest",
+    "ECMWF/WMO's live competition for weeks 3 and 4 (days 19–25 and 26–32): quintile probabilities of temperature, pressure and precipitation, scored against climatology."
+   ],
+   [
+    "OceanBench, OceanForecastBench",
+    "The two 2025 ocean-forecast benchmarks; the second scores against ~100 million observations."
+   ],
+   [
+    "IceBench-S2S",
+    "A 2026 benchmark for 180-day daily Arctic sea-ice forecasts."
+   ],
+   [
+    "ClimateBench, ClimateSet",
+    "Benchmarks for emulating climate-model response to emissions."
+   ],
+   [
+    "ClimSim / ClimSim-Online",
+    "A benchmark for learning sub-grid physics, with an ‘online’ mode that tests stability when the learned part runs inside the full model."
+   ],
+   [
+    "PMP-inspired DL-ESM framework",
+    "A 2026 scorecard applying the standard climate-model metrics (PCMDI) to ML emulators."
+   ],
+   [
+    "Large-ensemble subsampling testbeds",
+    "Take a climate model's full carbon field, sample it where real ships went, and check whether the reconstruction recovers the truth."
+   ],
+   [
+    "IceBench-S2S metrics",
+    "Scores a 180-day Arctic sea-ice forecast against the NSIDC satellite record with RMSE, MAE, anomaly correlation and image-similarity scores; it does not use the ice-edge error (IIEE) that ECMWF's sea-ice work reports."
+   ],
+   [
+    "Persistence / damped persistence / climatology",
+    "The three ‘null’ forecasts any skill must beat: today's state carries forward; today's anomaly decays toward normal; the long-term average."
+   ],
+   [
+    "Spread/skill, rank histogram",
+    "Ensemble-calibration checks (slide 12)."
+   ],
+   [
+    "Water-mass census",
+    "Accounting of how much water of each temperature-salinity class the ocean holds — a classic diagnostic of a long ocean run."
+   ],
+   [
+    "CLASS-4 scoring",
+    "Verification against independent observations (slide 14)."
+   ]
+  ],
+  "points": [
+   "The metrics any Earth 2 read-out should carry: deterministic scores by lead against three nulls; probabilistic scores; spectra; ocean-heat drift per century; AMOC index and ENSO spectrum on long runs; observation-based scoring; held-out floats for biology.",
+   "Evaluation gap: no benchmark has an ocean-state task for representation models and none spans the coupled system — whatever Earth 2 releases will define the protocol as much as the model."
+  ]
+ },
+ {
+  "n": 43,
+  "takeaway": "Section H turns the survey into a plan: who covers which part of the Earth system today, what is missing for each of the six questions, and what that implies for how the Earth 2 model should be built.",
+  "terms": [
+   [
+    "Sphere",
+    "One of the interacting parts of the Earth system: atmosphere, ocean surface, ocean interior, ocean biology, land biology."
+   ],
+   [
+    "Shared latent",
+    "A single internal representation carrying more than one sphere, so the model can relate them."
+   ],
+   [
+    "Gap map",
+    "For each question: the best current method, what it cannot do, and what the new model would add."
+   ]
+  ],
+  "points": [
+   "Three parts: the sphere-coverage matrix; the question-by-question gap map; and design implications plus an honest list of things nobody has done."
+  ]
+ },
+ {
+  "n": 44,
+  "takeaway": "Laid out sphere by sphere, every existing model is either atmosphere-only, ocean-only, or a fine-tuned surface model; nothing pre-trains one representation over the atmosphere and the ocean interior together.",
+  "terms": [
+   [
+    "● primary / ○ partial / – absent",
+    "Whether the sphere is a core prognostic part of the model, merely an input, or not present."
+   ],
+   [
+    "Jointly trained",
+    "Both spheres learned together in one network, as opposed to separate models bolted together afterwards."
+   ],
+   [
+    "Component coupling",
+    "Separate atmosphere and ocean models exchanging a few fields (DLESyM style)."
+   ],
+   [
+    "EO (Earth observation) embeddings",
+    "Representations learned from satellite imagery of the land or sea surface."
+   ],
+   [
+    "Generative prior",
+    "A model that can produce plausible states (cBottle) but does not carry an explicit reusable embedding."
+   ],
+   [
+    "Stage 2 / stage 4",
+    "Earth 2's planned sequencing: ocean interior first, then colour/biogeochemistry, then atmosphere as forcing, then land."
+   ]
+  ],
+  "points": [
+   "Only two rows have any joint training across spheres: ECMWF's AIFS surface-ocean experiments (atmosphere + ocean surface) and the DLESyM component pair.",
+   "Ocean biology appears only as 1-D emulators, satellite imagery in land-style models, and a single chlorophyll layer in WorldTensor. No model touches BGC-Argo, GLODAP or SOCAT.",
+   "The Earth 2 row is the only design with the interior as a primary sphere — and the sequencing (interior → colour/BGC → atmosphere as forcing → land) follows from where the gaps are."
+  ]
+ },
+ {
+  "n": 45,
+  "takeaway": "For every one of the six questions the pattern repeats: the state of the art stops at the ocean surface or at one simulator, and what is missing is a reusable description of the ocean interior that can be read out for weather, heat, carbon, the AMOC and biology alike.",
+  "terms": [
+   [
+    "Multi-rate tokens / dependency cones",
+    "Earth 2's design idea: each physical channel gets an input window sized to how fast it moves — winds need wide area and short history, currents narrow area and long history."
+   ],
+   [
+    "Learned heat-uptake operator",
+    "A learned function from surface forcing to interior heat storage (slide 24)."
+   ],
+   [
+    "Forced-vs-internal fingerprints",
+    "Patterns that separate human-caused change from natural swings, learned across many model runs."
+   ],
+   [
+    "Bias-aware reconstruction",
+    "Gap-filling that knows where and how the data are sampled, so it does not inflate trends where ships never went."
+   ],
+   [
+    "Array-independent transport",
+    "An AMOC estimate that does not depend on one mooring line."
+   ],
+   [
+    "Cross-model-invariant embedding",
+    "A representation that means the same thing regardless of which simulator produced the training data."
+   ],
+   [
+    "MLD–light–nutrient coupling",
+    "The mechanism by which mixed-layer depth controls light and nutrient supply, and hence plankton growth."
+   ],
+   [
+    "Few-shot anchor",
+    "A small set of high-quality measurements (BGC-Argo floats) used to fine-tune a pre-trained model."
+   ],
+   [
+    "Depth tokenised like pressure levels",
+    "Treat ocean depth the way atmospheric models treat altitude — as a first-class axis of the representation."
+   ],
+   [
+    "Native sparse tokens",
+    "Feeding individual float profiles into the model as points, not first gridding them."
+   ],
+   [
+    "Mixed forecast + masked objective",
+    "Pre-train both by predicting the future and by filling in hidden parts, so the embedding serves prediction and reconstruction."
+   ]
+  ],
+  "points": [
+   "Q1–Q2: the interior state and a learned heat-uptake operator would connect the best-constrained quantity (ocean heat) to surface weather and warming.",
+   "Q3–Q4: bias-aware carbon reconstruction and array-independent AMOC estimates are read-outs of the same latent.",
+   "Q5–Q6: transferring physical predictability to biology through the interior, and releasing an actual ocean-interior embedding product, which does not exist today."
+  ]
+ },
+ {
+  "n": 46,
+  "takeaway": "Six design rules follow from the survey: represent multiple time scales, treat depth as a first-class axis, value slow low-variance modes, build conservation in, train across simulators and observations, and verify against strong null forecasts before claiming anything.",
+  "terms": [
+   [
+    "Multi-rate, multi-scale tokens",
+    "Different parts of the representation evolve at different speeds: hours for the atmosphere, days for the mixed layer, months for the thermocline, decades for the abyss."
+   ],
+   [
+    "Thermocline / abyss",
+    "The layer of rapid temperature change below the mixed layer (~100–1 000 m); the deep ocean below."
+   ],
+   [
+    "(v, τ) dependency cones",
+    "Earth 2's formalism: for each channel, the area (set by propagation speed v) and history (span τ) that influence one pixel."
+   ],
+   [
+    "Masked-vs-never-measured semantics",
+    "Distinguishing ‘this was hidden for training’ from ‘this depth/place has never been observed’ — both are gaps but they mean different things."
+   ],
+   [
+    "Variance-weighted patch losses",
+    "Training penalties scaled so quiet regions are not ignored — a patch (slide 17), not a principle."
+   ],
+   [
+    "Low-variance, long-memory modes",
+    "Signals that barely move year to year but carry the system's memory — the AMOC, deep water masses."
+   ],
+   [
+    "Conservation-aware latents",
+    "Making heat, salt and mass simple functions of the representation so they can be constrained."
+   ],
+   [
+    "Sim-to-real gap",
+    "Models trained on simulation not transferring to reality — the objection both AMOC camps raise against each other."
+   ],
+   [
+    "Null ladder (persistence, damped persistence, LIM, nearest analogue)",
+    "The sequence of trivial-to-simple forecasts a new method must beat, in order."
+   ],
+   [
+    "Terminal holdout",
+    "Testing on the final years of the record only, never on years interleaved with training — the honest test for trend-carrying variables."
+   ],
+   [
+    "Lead-decay as falsifier",
+    "Real skill decays with forecast lead; skill that does not decay is a sign of memorisation."
+   ],
+   [
+    "DCPP hindcasts, OceanBench CLASS-4, held-out floats",
+    "The external yardsticks: decadal-prediction archives, observation-based ocean scoring, biology validated on floats and cruises not used in training."
+   ]
+  ],
+  "points": [
+   "Rules 1–2 are about representation (time scales and depth); rule 3 about the objective; rule 4 about physics; rule 5 about data; rule 6 about evidence.",
+   "Rule 6 is highlighted because it is where this programme has already been burned: the nulls and the terminal holdout come from Earth 2's own protocol reset.",
+   "Cross-references: the stencil survey of 31 August (cones, four-sphere sequencing) and the ml/plans documents (null ladder, terminal holdout)."
+  ]
+ },
+ {
+  "n": 47,
+  "takeaway": "Twelve things nobody has done as of 1 September 2026 — each checked by search — and several of them are precisely the objects the Earth 2 programme is set up to produce.",
+  "terms": [
+   [
+    "Absence claim",
+    "A statement that something was not found; it means ‘not found by searching’, not ‘proven not to exist’."
+   ],
+   [
+    "ML projection of the 2100 sink",
+    "A machine-learning model that outputs the ocean carbon sink under a future scenario — none exists."
+   ],
+   [
+    "Validated AMOC emulator",
+    "An ML model whose AMOC strength and variability have been checked against observations or a reference model — none exists."
+   ],
+   [
+    "Observation-only ocean-interior embedding",
+    "A representation learned from Argo and other raw interior observations without a reanalysis in between — done for the atmosphere (AIFS-DOP), not the ocean."
+   ],
+   [
+    "3-D global neural BGC emulator",
+    "A learned global model of ocean biogeochemistry in three dimensions; the one announced was withdrawn."
+   ],
+   [
+    "Precomputed embedding product",
+    "A downloadable dataset of embeddings for every location and time — exists for land (AlphaEarth, TESSERA), not for the ocean."
+   ]
+  ],
+  "points": [
+   "The letters give the section where each search was made.",
+   "Half the list is about the ocean interior in one form or another — the shared latent, the observation-only embedding, the benchmark, the embedding product.",
+   "The list is also a research agenda: each item is a paper that could be written."
+  ]
+ },
+ {
+  "n": 48,
+  "takeaway": "Primary sources for sections A and B — every claim on the atmosphere, ocean and coupled-emulator slides traces to one of these.",
+  "terms": [
+   [
+    "arXiv:YYMM.NNNNN",
+    "Preprint identifier on arXiv; the first four digits are year and month (2506 = June 2025)."
+   ],
+   [
+    "Nature / Science / npj / GRL / JGR / GMD",
+    "Journals: Nature and Science are the general flagships; npj Climate and Atmospheric Science, Geophysical Research Letters, Journal of Geophysical Research, and Geoscientific Model Development are the field's specialist venues."
+   ],
+   [
+    "ECMWF Newsletter (NL)",
+    "ECMWF's quarterly technical bulletin, where operational changes are documented."
+   ],
+   [
+    "HF (Hugging Face) model card",
+    "The page documenting a released model's weights, licence and training data."
+   ],
+   [
+    "NeurIPS D&B",
+    "The Datasets and Benchmarks track of the main machine-learning conference."
+   ]
+  ],
+  "points": [
+   "Where a paper has both an arXiv preprint and a journal version, both are listed; the journal version is the peer-reviewed one."
+  ]
+ },
+ {
+  "n": 49,
+  "takeaway": "Primary sources for sections C–G — the warming numbers, carbon budget, AMOC observations and debate, biosphere studies, and the foundation-model and data references.",
+  "terms": [
+   [
+    "C3S",
+    "Copernicus Climate Change Service — the EU body that publishes ERA5 and the monthly climate bulletins."
+   ],
+   [
+    "WMO",
+    "World Meteorological Organization — the UN weather and climate agency; publishes the State of the Global Climate."
+   ],
+   [
+    "ESSD",
+    "Earth System Science Data — the journal where the Global Carbon Budget and the Indicators of Global Climate Change are published."
+   ],
+   [
+    "IPCC AR6 WGI",
+    "The 2021 physical-science report of the Intergovernmental Panel on Climate Change."
+   ],
+   [
+    "EGUsphere",
+    "The European Geosciences Union's preprint and open-review server."
+   ],
+   [
+    "Rev. Geophys., NCC, CEE",
+    "Reviews of Geophysics; Nature Climate Change; Communications Earth & Environment."
+   ],
+   [
+    "BODC",
+    "British Oceanographic Data Centre — where RAPID array data are archived."
+   ]
+  ],
+  "points": [
+   "Annual products (IGCC, WMO decadal update, C3S bulletins, GCB) are the fastest-moving authoritative sources between IPCC reports; the deck's numbers are pinned to their 2025/2026 editions."
+  ]
+ }
+]

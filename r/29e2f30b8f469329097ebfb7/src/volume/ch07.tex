@@ -1,0 +1,302 @@
+\section{Earth-system foundation models, representation learning, km-scale twins, benchmarks and data (state as of 1 Sep 2026)}\label{ch:07}
+
+Scope: models whose primary claim is a \emph{reusable representation} of the Earth system (vs. single-task forecasters, covered elsewhere), the observation-native line, km-scale digital twins as training-data sources, the benchmark/metric ecosystem, and the data landscape. Numbers were checked against primary sources where possible; anything not re-verified this session is flagged \unv{}.
+
+\medskip
+
+\notesection{1. Foundation / representation models}
+
+\begin{landscape}
+\notesubsection{1.1 Comparison table}
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1306\linewidth}>{\raggedright\arraybackslash}p{0.1611\linewidth}>{\raggedright\arraybackslash}p{0.1550\linewidth}>{\raggedright\arraybackslash}p{0.1440\linewidth}>{\raggedright\arraybackslash}p{0.0748\linewidth}>{\raggedright\arraybackslash}p{0.1393\linewidth}>{\raggedright\arraybackslash}p{0.1382\linewidth}@{}}
+\toprule
+\textbf{Model (org, year)} & \textbf{Pretraining objective} & \textbf{Tokenisation} & \textbf{Inputs / corpus} & \textbf{Exposed latents} & \textbf{Downstream tasks shown} & \textbf{Weights / licence} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Model (org, year)} & \textbf{Pretraining objective} & \textbf{Tokenisation} & \textbf{Inputs / corpus} & \textbf{Exposed latents} & \textbf{Downstream tasks shown} & \textbf{Weights / licence} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{ClimaX} (Microsoft, ICML 2023) & Next-step forecasting at random lead times, MSE & ViT; per-variable patch tokens aggregated by cross-attention; 5.625$^\circ$/1.40625$^\circ$ & CMIP6 (5 ESMs) for pretraining; ERA5 for fine-tune & ViT token embeddings & Global/regional forecasting, S2S, climate projection (ClimateBench), downscaling & MIT, open \\
+\textbf{AtmoRep} (Lessig et al., 2023; Env. Data Sci.) & Self-supervised masked-token modelling with a \emph{statistical (ensemble) loss} --- ``stochastic model'' & Per-field ``multiformer'': one transformer per variable, coupled by cross-attention; space-time cubes & ERA5 (model-level fields) & Per-field transformer tokens & Nowcasting, temporal interpolation, downscaling, bias correction, counterfactuals, radar-conditioned precip & Code open (Nov 2023); HClimRep follow-on (Helmholtz AI, 2024) \\
+\textbf{Aurora} (Microsoft, Nature May 2025) & Next-step forecasting (6 h), then rollout fine-tuning; 1.3 B params, 3D Swin-U-Net, Perceiver enc/dec & Perceiver compresses arbitrary variables/levels into 3 latent pressure levels; patch tokens; 0.25$^\circ$$\rightarrow$0.1$^\circ$ & $>$1 M hours: ERA5, MERRA-2, HRES analysis/\allowbreak{}forecast, GFS, GEFS reforecast, CMIP6 & Latent 3-level 3D grid (used by fine-tunes) & 0.1$^\circ$ weather (beats HRES on 92 \% of targets), CAMS air quality 0.4$^\circ$ ($\ge$ CAMS on 74 \%), HRES-WAM ocean waves 0.25$^\circ$ ($\ge$ on 86 \%), TC tracks (beats 7 centres) & MIT code; weights on HF; \textbf{Aurora 1.5 (9 Jul 2026)}: 4$\rightarrow$26 variables, hourly, ensemble via perturbed latent conditioning, fine-tuned on HRES analysis 2018-23; beats ECMWF ENS on 88.9 \% of evaluated targets [Microsoft blog] \\
+\textbf{Prithvi WxC} (IBM/NASA, Sep 2024) & Mixed objective: masked reconstruction (50 \% mask ratio) \textbf{+} forecasting (lead $\in$ \{0,6,12,24\} h; input $\Delta$t $\in$ \{$-$3\ldots{}$-$12\} h); 2.3 B params & Encoder--decoder transformer with local/global attention over patch tokens; MERRA-2 grid 0.5$^\circ$$\times$0.625$^\circ$ & 160 MERRA-2 variables (surface + pressure levels) & Encoder tokens (used for downscaling, gravity-wave-flux heads) & Rollout forecast, downscaling, gravity-wave flux parameterisation, hurricane/\allowbreak{}extremes & HF: CDLA-\allowbreak{}Permissive-\allowbreak{}2.\allowbreak{}0 (HF card) --- arXiv text says CC BY-NC-ND; check card for current terms \\
+\textbf{ORBIT} (ORNL, SC24 Gordon Bell finalist) / \textbf{ORBIT-2} (2025) & Forecasting/\allowbreak{}emulation, ViT scaled to \textbf{113 B} params on \textbf{49 152} Frontier GPUs (6 144 nodes, 1.6 EF mixed precision); ORBIT-2: 10 B params on \textbf{65 536} GPUs, 4.1 EF, global downscaling to 0.9 km target, R$^2$ 0.98-0.99 at 7 km & ViT patches & ORBIT: ten CMIP6 model outputs spanning 65--100 yr ($>$1.2 M 6-hourly samples), fine-tuned on ERA5 1.40625$^\circ$ 1979--2020; ORBIT-2: ERA5 1980--2020 + PRISM/Daymet (ORNL's ``about a hundred years' worth of data'' refers to the CMIP6 simulations, not to reanalysis) & ViT tokens & S2S (up to 30 d), downscaling & ORBIT-2 code MIT (github.\allowbreak{}com/\allowbreak{}XiaoWang-\allowbreak{}Github/\allowbreak{}ORBIT-\allowbreak{}2), 9.5 M and 126 M checkpoints on HF; the 10 B and 113 B weights are \textbf{not} released [unverified for weights] \\
+\textbf{Stormer} (UCLA/Microsoft, NeurIPS 2024) & Randomised-\allowbreak{}dynamics forecasting (multi-$\Delta$t), weather-specific ViT recipe & ViT patch tokens, 1.40625$^\circ$ & ERA5 & --- & Medium-range; ensemble via multi-$\Delta$t & Open \\
+\textbf{ArchesWeather / ArchesWeatherGen} (INRIA, 2024) & Deterministic 1.5$^\circ$ Swin + flow-matching generative residual & Swin-2D with column attention & ERA5 & --- & Cheap medium-range ensembles & Open \\
+\textbf{WeatherGFM} (2024) & In-context visual prompting (``generalist'') across \textasciitilde{}10 tasks & Image tokens & ERA5 + satellite & --- & Forecast, SR, image translation, post-processing, unseen tasks & Open [unverified licence] \\
+\textbf{Copernicus-FM} (TUM, ICCV 2025) --- contrast, EO & Masked image modelling + continual distillation (DOFA extension) & Dynamic hypernetwork patch embed, any spectral/\allowbreak{}non-\allowbreak{}spectral sensor + metadata & Copernicus-\allowbreak{}Pretrain: 18.7 M aligned images, S1--S5P, \textasciitilde{}310 k 0.25$^\circ$ grids & ViT tokens & Copernicus-Bench 15 tasks incl. S5P NO$_2$/O$_3$, S3 cloud/biomass & Apache-2.0 code, CC-BY-4.0 weights/data \\
+\textbf{TerraMind / AlphaEarth} --- contrast, land EO & Multimodal generative (TerraMind) / embedding field (AlphaEarth, 10 m annual embeddings) & --- & Sentinel/Landsat etc. & Explicit embeddings (AlphaEarth product) & Land use, mapping & Open (TerraMind) / Earth Engine dataset (AlphaEarth) \\
+\textbf{ESFM} (ETH Zurich / MeteoSwiss / Univ. Cambridge / Swiss Data Science Center, under the Swiss AI Initiative; CSCS provides the compute but is not an author affiliation; arXiv 2605.00850, 20 Apr 2026) & \textbf{Next-step forecasting} with random masking of variables, levels and regions; \textbf{learnable NaN tokens} for missing patches & Individual-\allowbreak{}variable tokenisation; \textbf{multi-\allowbreak{}resolution patch embedding} with six resolution bins ($\ge$1.5$^\circ$ \ldots{} 0.05$^\circ$) + station tokens; 3D Swin-U-Net backbone with axial inter-variable attention; \textasciitilde{}110 M (``ESFM-s'' $\approx$ Aurora-small) & \textbf{Pre-training:} CMIP6 (8 models, 0.7--1.9$^\circ$) followed by ERA5 (5$\times$13 levels + 4 sfc + 3 static). \textbf{Fine-tuning / evaluation only (Sec. 5):} MODIS (sparse gridded), stations (ECMWF-11k, Weather-5K), regionally masked dense data & Backbone latents & 6-h weather, S2S, ensembles, multi-decadal climate, TCs, SSWs; baselines Aurora, AIFS, GraphCast, SFNO, FCN3, IFS & \textbf{MIT} code (github.\allowbreak{}com/\allowbreak{}swiss-\allowbreak{}ai/\allowbreak{}ESFM) and MIT-tagged HF checkpoints; CC BY-NC-SA 4.0 applies to the arXiv paper text only \\
+\textbf{WorldTensor} (PoliMi/CMCC, arXiv 2607.03298, 2026) --- \emph{dataset, not model} & --- & 0.25$^\circ$ global, \textbf{annual} 1900-2025; 757 units (658 temporal families + 99 static) drawn from roughly \textbf{36 source products} across 14 domains (the paper gives no source count; it says ``hundreds of variables'') incl. ERA5, CAMS, GRACE, MODIS chl-a & --- & --- & Intended as pretraining substrate for ESFMs & CC-BY-4.0, Zenodo, 46 GB \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+Notes on lineage: the field is converging on (i) Aurora-style \textbf{flexible encoders} (Perceiver / per-variable tokens) so one backbone ingests heterogeneous variable sets; (ii) \textbf{forecasting as the pretext task} (ClimaX, Aurora, ESFM) rather than pure MAE --- Prithvi WxC's 50 \% masked-reconstruction + forecast mix and AtmoRep's statistical masked loss are the main reconstruction-style exceptions; (iii) 2026 additions attack \emph{missingness and multi-source} inputs (ESFM's NaN tokens and resolution bins) rather than scale. No genuine contrastive/JEPA Earth-system model at global scale surfaced in this survey --- JEPA activity in 2026 (LeWorldModel, V-JEPA variants) remains in robotics/video [awesome-jepa list]; treat ``JEPA for climate'' as an open niche.
+
+\notesubsection{1.2 Ocean / BGC representation and emulation (2025-26)}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2740\linewidth}>{\raggedright\arraybackslash}p{0.2906\linewidth}>{\raggedright\arraybackslash}p{0.1272\linewidth}>{\raggedright\arraybackslash}p{0.2692\linewidth}@{}}
+\toprule
+\textbf{Work} & \textbf{What it covers} & \textbf{Interior?} & \textbf{Notes} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Work} & \textbf{What it covers} & \textbf{Interior?} & \textbf{Notes} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{AIFS surface-ocean coupling} (Hahner, Zampieri et al., arXiv 2604.25559, Apr 2026) & Joint AIFS with SST, SSS, SSH, surface currents + 5 sea-ice prognostics; trained on ERA5 + \textbf{ORAS6 (1993-2023)} + ecWAM hindcast & Surface only & \textasciitilde{}1 day skill gain for marine variables vs physics; SSH negative bias from trend; documents ERA5(OSTIA)--ORAS6 forcing inconsistency \\
+\textbf{AIFS v2 operational} (12 May 2026, with IFS 50r1) & First data-driven wave (11 vars) and snow-cover forecasts; SWH error \textasciitilde{}$-$10 \% vs IFS 50r1; 10 hPa added & No & Same graph-transformer core; IFS 50r1 adds NEMO4-SI$^3$ and $>$40 new ocean/sea-ice variables and fully coupled DA \\
+\textbf{DLESyM-Ocean} (Espinosa, Durran, Pritchard et al., arXiv 2608.11545, 12 Aug 2026) & Probabilistic global upper ocean + sea ice: SST, SSH, T/S at 50 m and 200 m, SIC, SIT; HEALPix \textasciitilde{}1$^\circ$; trained on ERA5 + UFS-Replay 1994-2018 & Shallow interior ($\le$200 m) & Stable multi-year runs, low drift; skilful to 90 d vs persistence; forced by 3 atmospheric fields (10 m wind, Z1000, OLR) \\
+\textbf{NOAA PSL ocean emulator with Mahalanobis loss} (Agarwal, Smith, Frolov, Slivinski, arXiv 2604.18727) & UFS-Replay 1994-2023, 1$^\circ$, 7 levels to 500 m; SST/\allowbreak{}SSS/\allowbreak{}SSH/\allowbreak{}currents & Yes, to 500 m & Correlation-aware loss gives up to 3-day SST skill gain; skilful 10-15 d \\
+\textbf{Marine BGC emulators} (Sk\'akala, Higgs, Moffat, arXiv 2606.27168, 2026) & 52 ERSEM pelagic state variables, 1-D (L4 station) LSTM/CNN, 10 d $\rightarrow$ seasonal $\rightarrow$ 22 yr & Yes (100 layers, 1-D) & LSTM 50-60 \% better than persistence at 10 d; reanalysis-\allowbreak{}trained emulators beat free-run model \\
+\textbf{HybridOM} (arXiv 2602.00598, 2026) & Hybrid physics + DL global ocean with downscaling & \unv{} & --- \\
+\textbf{GLONET} (Mercator, operational since NeurIPS 2025), \textbf{XiHe}, \textbf{WenHai} & ML ocean emulators trained on GLORYS12 (1/12$^\circ$) & Yes, GLORYS depth levels & Evaluated on OceanBench (\S{}4) \\
+\textbf{OceanMAE} (TU Berlin, arXiv 2604.08171, Apr 2026) & MAE on Sentinel-2 + bathymetry/\allowbreak{}chl/\allowbreak{}Secchi (100 k patches) & No (surface imagery) & ViT-B; CC BY-NC-SA \\
+Copernicus-FM, S3 ocean-colour FM, WV-Net (SAR) & EO surface only & No & Contrast class \\
+\end{longtable}
+\endgroup
+
+\textbf{Bottom line:} there is still \emph{no} pretrained representation model whose inputs include Argo/BGC-Argo profiles or the deep ocean; the 2026 ``ocean'' models are (a) emulators of gridded reanalysis (GLORYS/ORAS6/UFS-Replay) with depth $\le$500 m or GLORYS levels, or (b) surface-EO MAEs.
+
+\notesubsection{1.3 Latent-space (``forecast in representation space'') line}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2227\linewidth}>{\raggedright\arraybackslash}p{0.2638\linewidth}>{\raggedright\arraybackslash}p{0.2027\linewidth}>{\raggedright\arraybackslash}p{0.2718\linewidth}@{}}
+\toprule
+\textbf{System} & \textbf{Representation} & \textbf{Forecaster} & \textbf{Notes} \\
+\midrule\endfirsthead
+\toprule
+\textbf{System} & \textbf{Representation} & \textbf{Forecaster} & \textbf{Notes} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{LaDCast} (arXiv 2506.09193, 2025) & Autoencoder over ERA5 fields & Transformer diffusion in latent space, hourly init, GeoRoPE & Skill ``close to IFS-ENS''; better rare-\allowbreak{}event/\allowbreak{}cyclone tracking; open code \\
+\textbf{OmniCast} (2025) & Masked latent diffusion & Multi-timescale & [unverified details] \\
+\textbf{Field-Space Autoencoder} (arXiv 2601.15102, Jan 2026) & Spherical compression + field-space attention & Diffusion on latents; joint learning from coarse ensembles and sparse km-scale data; zero-shot SR & Positions latents as the bridge to km-scale emulation \\
+\textbf{cBottle} (NVIDIA, Jun 2025) & Diffusion ``climate in a bottle'' generating km-scale global states conditioned on time/SST; \textasciitilde{}3 000$\times$ compression of a sample & Generative, not autoregressive & Trained on km-scale sims (ICON) + ERA5-class data; infill, bias-correct, super-resolve \\
+\textbf{Aurora 1.5 ensemble} & Perturbations injected in the \emph{latent conditioning pathway} & Aurora backbone & Explicit use of the latent as the stochastic interface \\
+\textbf{DYffusion} (NeurIPS 2023), \textbf{Stormer} multi-$\Delta$t, \textbf{ArchesWeatherGen} & Dynamics-informed / residual generative & --- & Precursors \\
+\textbf{Koopman / LIM analogues} & Learned linear latent dynamics; classic LIMs for ENSO & --- & Data-driven Koopman for climate remains mostly regional/\allowbreak{}idealised [unverified 2026 global example] \\
+\end{longtable}
+\endgroup
+
+Why it matters for a \emph{representation} agenda: latent diffusion decouples the ``what is a compact state'' question from the ``how does it evolve'' question --- exactly the seam where a multi-sphere embedding could be plugged in.
+
+\medskip
+
+\notesection{2. Observation-native forecasting and DA-as-learning}
+
+\begin{itemize}
+\item \textbf{Aardvark Weather} (Allen, Turner et al., Nature, Mar 2025): end-to-end from raw obs (ASCAT, AMSU-A/B, HIRS, IASI, geostationary, \textasciitilde{}8 700 stations, \textasciitilde{}1 375 radiosonde sites --- ``\textasciitilde{}8 \% of obs used by NWP'') $\rightarrow$ 1.5$^\circ$ grid, 5 levels $\rightarrow$ station forecasts; ViT + SetConv (ConvCNP) encoder; $\ge$ GFS, approaches HRES; \textasciitilde{}1 s on 4$\times$A100 vs \textasciitilde{}1 000 node-h for HRES. Code and weights public.
+\item \textbf{GraphDOP / AI-DOP} (ECMWF): GNN encoder--processor--decoder operating purely in observation space; \textasciitilde{}81 billion observation reports (7 TB) incl. METOP, NPP, IASI, AVHRR; 12 h of input $\rightarrow$ 4$\times$3 h windows; forecasts any seen obs type anywhere. Newsletter 186 (Feb 2026): 2 m T error 1.8 K vs IFS 2.4 K at day 1 (advantage through day 4), 10 m wind better to day 10; upper air matches IFS to 24-36 h then IFS leads. ECMWF has begun a real-time workflow toward ``a potential future operational end-to-end observation-to-forecast system''; hybrids (AIFS + obs) ``already showing promise''. ECMWF's 2026 events programme centres on AI + DA.
+\item \textbf{NVIDIA HealDA} (Earth-2 family, 26 Jan 2026): generative global DA producing atmospheric initial conditions ``in seconds''; released open with Atlas (15-day, 70+ vars) and StormScope (km-scale 0-6 h nowcast).
+\item \textbf{FuXi-DA, FNP, 4DVarNet} [not re-verified this session]: FuXi-DA fuses satellite radiances into FuXi backgrounds; FNP (functional neural process) assimilates arbitrary-resolution obs; 4DVarNet learns a trainable 4D-Var solver --- the ocean-SSH interpolation line (Fablet) is the most mature \emph{ocean} learned-DA example.
+\item \textbf{The ``reanalysis ceiling'' argument:} every model in \S{}1 except Aardvark/GraphDOP is bounded by ERA5/MERRA-2/GLORYS --- inheriting their biases, their 0.25-1$^\circ$ resolution, their sparse-ocean-interior constraint (Argo enters only through the reanalysis' own DA), and their delayed availability. The ESFM NaN-token design and ECMWF's ORAS6/ERA6 pipeline are the two 2026 responses: learn from obs \emph{and} reanalysis with explicit missingness, or make better reanalyses.
+\end{itemize}
+
+\medskip
+
+\notesection{3. km-scale simulation and digital twins (training data of the next cycle)}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1375\linewidth}>{\raggedright\arraybackslash}p{0.3033\linewidth}>{\raggedright\arraybackslash}p{0.2698\linewidth}>{\raggedright\arraybackslash}p{0.2504\linewidth}@{}}
+\toprule
+\textbf{Programme} & \textbf{Status Sep 2026} & \textbf{Resolution / output} & \textbf{Relevance to data-driven models} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Programme} & \textbf{Status Sep 2026} & \textbf{Resolution / output} & \textbf{Relevance to data-driven models} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{Destination Earth} & Phase 2 delivered Climate DT, Extremes DT, DT Engine; \textbf{Phase 3 confirmed 1 Feb 2026, runs Jun 2026 -- Jun 2028}; goal ``an AI Earth-system model'' + AI-ready datasets for EU AI Factories & Climate DT (GMD 19, 2821, Apr 2026, Doblas-Reyes et al., 118 authors): ICON 5 km all components; IFS-NEMO 4.5 km atm / 1/12$^\circ$ ocean; IFS-FESOM 4.5 km / \textasciitilde{}5 km ocean. 1990-2014 hist, 2015-2040 SSP3-7.0, +2 K storylines; \textasciitilde{}100 GB per simulated day per model at H1024 HEALPix, $>$35 TB per wall-clock day; hourly atm/land, daily ocean; GRIB/FDB with Zarr/NetCDF; streaming access & First multi-decadal km-scale \emph{coupled} archive on HEALPix --- the natural pretraining corpus for a coupled atmosphere--ocean FM; ML surrogates for land, ocean, sea ice, waves, hydrology already prototyped in Phase 2 \\
+\textbf{NVIDIA Earth-2} & Open model family (Jan 2026): Atlas, StormScope, HealDA, CorrDiff, FourCastNet 3; cBottle (Jun 2025) & FCN3: 0.25$^\circ$, 6-h, 60-day rollouts in $<$4 min/GPU, realistic spectra to 60 d; CorrDiff km-scale downscaling ``up to 500$\times$'' faster & Provides open probabilistic baselines and km-scale generative priors; Earth2Studio as tooling \\
+\textbf{nextGEMS / ICON / IFS-FESOM} & nextGEMS cycles produced multi-year global storm-resolving runs (ICON \textasciitilde{}5 km, IFS \textasciitilde{}4.4 km coupled to FESOM/NEMO); km-scale evaluation papers continue in 2026 (e.g., K\"oppen-Geiger evaluation of GSRMs) & \textasciitilde{}2.5-5 km & Source for cBottle-type training; WarmWorld (Germany) continues ICON km-scale development [not re-verified] \\
+\textbf{ECMWF IFS 50r1} (12 May 2026) & NEMO4-SI$^3$, $>$40 new ocean/sea-ice variables, fully coupled atmosphere--ocean--sea-\allowbreak{}ice DA, HRES/ENS-control duplication removed & operational resolutions unchanged & Richer coupled operational analyses for fine-tuning \\
+\textbf{EVE (Earth Virtualization Engines)} & Concept for federated km-scale climate information [status not re-verified] & --- & --- \\
+\end{longtable}
+\endgroup
+
+What km-scale changes: (1) \emph{resolved} convection and mesoscale eddies in the training data --- removing the parameterisation imprint that ERA5-trained models inherit; (2) storage becomes the bottleneck (tens of TB/day), which is exactly what latent compression (\S{}1.3) and HEALPix-native architectures (DLESyM, cBottle) answer; (3) coupled ocean at eddy-resolving 1/12$^\circ$ - 5 km for the first time in a consistent multi-decadal archive.
+
+\medskip
+
+\notesection{4. Benchmarks, metrics, pitfalls}
+
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2027\linewidth}>{\raggedright\arraybackslash}p{0.1653\linewidth}>{\raggedright\arraybackslash}p{0.1789\linewidth}>{\raggedright\arraybackslash}p{0.1847\linewidth}>{\raggedright\arraybackslash}p{0.2234\linewidth}@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Domain} & \textbf{Truth / baselines} & \textbf{Metrics} & \textbf{Status} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Benchmark} & \textbf{Domain} & \textbf{Truth / baselines} & \textbf{Metrics} & \textbf{Status} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{WeatherBench 2} (Google, JAMES 2024) & Global medium-range, 0.25$^\circ$/1.5$^\circ$ & ERA5; IFS HRES/ENS baselines & RMSE, ACC, bias, CRPS, spread/skill, spectra, SEEPS precip & De-facto standard; 2026 vendor leaderboards (e.g., Jua) still quote WB2 metrics \\
+\textbf{ChaosBench} (NeurIPS 2024 D\&B) & S2S to 44 d, 1.5$^\circ$ daily & ERA5 60 vars/10 levels + ORAS5 21 vars + LRA5 43 vars; UKMO/\allowbreak{}NCEP/\allowbreak{}CMA/\allowbreak{}ECMWF S2S ensembles & RMSE, ACC + \textbf{SpecDiv, SpecRes} & Shows collapse to climatology $>$\textasciitilde{}15 d and blurring in most models \\
+\textbf{ClimateBench} (Watson-Parris 2022) & Emissions $\rightarrow$ climate response (NorESM2) & ScenarioMIP & Spatial/global RMSE & Used by ClimaX; known to be small \\
+\textbf{ClimSim / ClimSim-Online} (NeurIPS 2023 D\&B; 2024) & Sub-grid physics emulation, E3SM-MMF & 5.7 B input/output pairs & MAE/R$^2$ offline; \textbf{online stability} via containerised coupling & Online framework is the key extension \\
+\textbf{ClimateLearn} (2023) / \textbf{ClimateSet} (NeurIPS 2023 D\&B) & Tooling; 36 CMIP6 models for emulation & --- & --- & Maintenance status \unv{} \\
+\textbf{OceanBench} (Mercator, NeurIPS 2025 D\&B; launched 15 Dec 2025) & Global 1-10 d ocean forecasting & GLORYS12 reanalysis, operational analysis, \textbf{CLASS-4 observations}; SSH/T/S/currents over 21 depth levels & RMSE + physics-based process diagnostics; three tracks (to reanalysis, to analysis, to obs) & Leaderboard: GLO12, GLONET, XiHe, WenHai; OceanForecastBench is a separate dataset effort \\
+\textbf{Neural-LAM} (MET Norway / Oskarsson) & Limited-area & MEPS & RMSE per lead & Toolkit more than a leaderboard \\
+\textbf{S2S AI Challenge} (WMO 2021) & Weeks 3-4 / 5-6, tercile probabilities & ECMWF S2S & RPSS & Historical; still the reference for S2S protocol \\
+\textbf{ENSO} & Ni\~no3.4 & Ham et al. 2019 CNN; CMIP-pretrain + SODA/GODAS fine-tune & ACC by lead, spring barrier & No unified 2026 leaderboard \unv{} \\
+\textbf{PMP-inspired DL-ESM framework} (Pallotta, Ullrich et al., arXiv 2604.06567, 2026) & Climate emulators (ACE2, NeuralGCM) vs CMIP6 & PCMDI Metrics Package & Climatology bias, SAM/NAM/NAO/PNA, MJO, monsoon, Taylor diagrams & ACE2 competitive on T and MJO; NeuralGCM tropical precip overestimation and stability issues \\
+\end{longtable}
+\endgroup
+
+\textbf{Metrics to show on the slide:} RMSE/ACC (deterministic), CRPS + spread/skill + rank histograms (probabilistic), power-spectra / SpecDiv (blurring), energy \& mass conservation and \textbf{climatology drift} over multi-year rollouts (ACE2, DLESyM, NeuralGCM line), extreme-value metrics (TC track error, return-level bias, SEEPS), and process diagnostics (MJO, ENSO teleconnections, geostrophic balance for ocean).
+
+\textbf{Pitfalls (all with current examples):}
+\begin{enumerate}
+\item \emph{ERA5 as truth} --- models are graded on the reanalysis they were trained on; Aardvark/GraphDOP are graded against obs and look worse on upper-air but better on 2 m fields, showing the two truths disagree.
+\item \emph{Initial conditions from IFS analysis} --- most ``beats HRES'' claims start from ECMWF's own analysis; observation-native systems remove this but lose skill aloft.
+\item \emph{Double penalty / blurring} --- MSE-trained models win RMSE by smoothing; ChaosBench and WB2 spectra expose this; probabilistic models (GenCast, FCN3, LaDCast) are the fix.
+\item \emph{Temporal leakage} --- training to 2020 and testing on 2022 is fine for weather but not for climate-trend variables (AIFS-ocean SSH bias from training-period trend is the 2026 example).
+\item \emph{Coupled-dataset inconsistency} --- ERA5 was forced by OSTIA, not ORAS6; joint training on both introduces a spurious ocean--atmosphere mismatch (Hahner et al. 2026).
+\item \emph{Offline vs online} --- emulators that pass offline metrics can be unstable coupled (ClimSim-Online rationale; NeuralGCM stability findings in the PMP study).
+\end{enumerate}
+
+\medskip
+
+\notesection{5. Data landscape}
+
+Values are nominal; ``size'' is order-of-magnitude for the commonly-used product. Ocean interior column: does the product resolve sub-surface ocean state?
+
+\begin{landscape}
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1586\linewidth}>{\raggedright\arraybackslash}p{0.1435\linewidth}>{\raggedright\arraybackslash}p{0.2732\linewidth}>{\raggedright\arraybackslash}p{0.2189\linewidth}>{\raggedright\arraybackslash}p{0.1607\linewidth}@{}}
+\toprule
+\textbf{Dataset} & \textbf{Provider} & \textbf{Variables} & \textbf{Resolution (space / time)} & \textbf{Period} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Provider} & \textbf{Variables} & \textbf{Resolution (space / time)} & \textbf{Period} \\
+\midrule\endhead
+\bottomrule\endfoot
+ERA5 & ECMWF/C3S & Full atmosphere, land sfc, waves; 137 model / 37 pressure levels & 0.25$^\circ$ (31 km) / hourly & 1940-- \\
+ERA6 & ECMWF/C3S & Next-gen; initialised from ORAS6 & higher res \unv{} & --- \\
+ERA5-Land & ECMWF/C3S & Land sfc, soil, snow & 0.1$^\circ$ / hourly & 1950-- \\
+MERRA-2 & NASA GMAO & Atmosphere + aerosols, 72 levels & 0.5$^\circ$$\times$0.625$^\circ$ / hourly--3-hourly & 1980-- \\
+JRA-3Q & JMA & Atmosphere & \textasciitilde{}40 km (TL479) / 6-hourly \unv{} & 1947-- \\
+ORAS5 & ECMWF & Ocean T/S/currents/SSH, sea ice, 75 levels & 0.25$^\circ$ / monthly (daily some) & 1958/1979-- \\
+ORAS6 & ECMWF & Ensemble ocean/sea-ice reanalysis, NEMO4-SI$^3$, direct SST assimilation, ERA5 hourly forcing & 0.25$^\circ$ \unv{} & 1993-- now; back to 1950 by Aug 2026 \\
+GLORYS12 & Mercator / CMEMS & T/S/U/V/SSH/sea ice, 50 levels & 1/12$^\circ$ / daily & 1993-- \\
+UFS-Replay & NOAA & Coupled atm+ocean replay & 1$^\circ$ subsample used & 1994--2023 \\
+OISST v2.1 & NOAA & SST, SIC & 0.25$^\circ$ / daily & 1981-- \\
+OSTIA & UK Met Office / CMEMS & SST, SIC & 0.05$^\circ$ / daily & 2006-- \\
+Argo (core) & Argo/GDAC & T, S profiles 0-2000 m & \textasciitilde{}3$^\circ$$\times$3$^\circ$ array, \textasciitilde{}10-day cycle & 1999--; 3 M profiles by Jul 2024 \\
+BGC-Argo & Argo & O$_2$, NO$_3$, pH, chl, bbp, irradiance & same & 2010s-- \\
+Deep Argo & Argo & T/S to 4 000-6 000 m & --- & pilot \\
+SOCAT & SOCAT & Surface fCO$_2$ & point / synthesis & 1957-- \\
+GLODAP & GLODAP & Interior carbon/biogeochem bottle data & point & 1972-- \\
+RAPID 26.5$^\circ$N & NOC/RSMAS & AMOC transport & mooring array / 12-hourly & 2004-- \\
+OSNAP & Intl. & Subpolar overturning & array / monthly & 2014-- \\
+WOA23 & NOAA NCEI & Climatological T/S/O$_2$/nutrients & 1$^\circ$ \& 0.25$^\circ$ / monthly clim. & 1955--2022 \\
+CMIP6 (Amon/Omon) & WCRP/ESGF & Full ESM output & \textasciitilde{}1$^\circ$ / monthly & 1850--2100+ \\
+CMIP7 & WCRP & DECK 9 experiments + AR7 Fast Track & --- & --- \\
+GFDL OM4/CM4 & GFDL & Ocean 0.25$^\circ$ & --- & --- \\
+DestinE Climate DT & ECMWF/EuroHPC & Coupled 4.5-5 km atm, 1/12$^\circ$-5 km ocean & hourly atm, daily ocean; HEALPix & 1990--2040 \\
+ICON / nextGEMS & MPI-M/DKRZ & Coupled \textasciitilde{}5 km & hourly--daily & multi-year \\
+HRRR & NOAA & CONUS 3 km NWP & 3 km / hourly & 2014-- \\
+GFS & NOAA & Global NWP & \textasciitilde{}13 km (0.25$^\circ$ out) / 3-6 h & ongoing \\
+GOES-16/18/19 ABI, Himawari-8/9 AHI & NOAA / JMA & 16-band radiances & 0.5-2 km / 10 min (5 min CONUS) & 2017-- / 2015-- \\
+IMERG (GPM) & NASA & Precipitation & 0.1$^\circ$ / 30 min & 2000-- (V07 back to 1998) \\
+GRACE / GRACE-FO & NASA/GFZ & Mass anomalies (TWS, ocean bottom pressure) & \textasciitilde{}300 km / monthly & 2002-- \\
+SWOT & NASA/CNES & KaRIn wide-swath SSH (\textasciitilde{}2 km), rivers/lakes & 120 km swath / 21-day repeat (1-day fast-sampling phase 2023) & Dec 2022-- \\
+PACE & NASA & OCI hyperspectral ocean colour (UV--NIR), HARP2/SPEXone polarimetry & \textasciitilde{}1 km / 1-2 day & Feb 2024-- \\
+NISAR & NASA/ISRO & L-band (+S-band) SAR & 12-day repeat & Launched 30 Jul 2025; L-band products public 2026 [Earthdata] \\
+Sentinel-3 A/B & ESA/EUMETSAT & OLCI colour, SLSTR SST, SRAL altimetry & 300 m--1 km / 1-2 day & 2016-- \\
+Sentinel-6 MF & ESA/EUMETSAT/NASA & Reference altimetry & 10-day repeat & Nov 2020-- \\
+Copernicus Marine (CMEMS) & Mercator & Analyses/\allowbreak{}forecasts/\allowbreak{}reanalyses (GLO12, GLORYS, BGC) & 1/12$^\circ$--1/4$^\circ$ & 1993-- \\
+\end{longtable}
+\endgroup
+\vspace{6pt}\noindent{\footnotesize\itshape\color{ink2}Table continued --- remaining columns, same rows and order.}\par\vspace{2pt}
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2258\linewidth}>{\raggedright\arraybackslash}p{0.1883\linewidth}>{\raggedright\arraybackslash}p{0.1931\linewidth}>{\raggedright\arraybackslash}p{0.3539\linewidth}@{}}
+\toprule
+\textbf{Dataset} & \textbf{Ocean interior?} & \textbf{Size (approx.)} & \textbf{Access} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Ocean interior?} & \textbf{Size (approx.)} & \textbf{Access} \\
+\midrule\endhead
+\bottomrule\endfoot
+ERA5 & No (SST/SIC forcing from OSTIA/HadISST) & \textasciitilde{}PB; WB2 subset \textasciitilde{}TBs & CDS, ARCO-ERA5 (GCS) \\
+ERA6 & --- & --- & In production 2026 [ECMWF] \\
+ERA5-Land & No & \textasciitilde{}100s TB & CDS \\
+MERRA-2 & No & \textasciitilde{}100s TB & GES DISC \\
+JRA-3Q & No & --- & JMA/DIAS, NCAR RDA \\
+ORAS5 & \textbf{Yes} & \textasciitilde{}TB & CDS \\
+ORAS6 & \textbf{Yes} & --- & Member States first (8 Jun 2026 news); feeds ERA6 \\
+GLORYS12 & \textbf{Yes} & \textasciitilde{}100s TB & Copernicus Marine \\
+UFS-Replay & Yes & --- & NOAA \\
+OISST v2.1 & No & small & NCEI \\
+OSTIA & No & small & Copernicus Marine \\
+Argo (core) & \textbf{Yes} & \textasciitilde{}GBs--TBs & GDACs; ``close to 4 000 active'' [Argo status page]; OneArgo target 3 800 core [unverified split] \\
+BGC-Argo & \textbf{Yes (BGC)} & small & Target 1 000 floats; current count not verified this session \unv{}; chl-a reprocessing Jun 2026 \\
+Deep Argo & Yes & --- & Target 1 200 [AOML] \\
+SOCAT & Surface & small & v2026 (16 Jun 2026): 44 M QC'd observations, 1957--2025 \\
+GLODAP & \textbf{Yes (BGC)} & small & v2.2023 \textasciitilde{}1.4 M samples \unv{} \\
+RAPID 26.5$^\circ$N & Yes & tiny & RAPID \\
+OSNAP & Yes & tiny & OSNAP \\
+WOA23 & \textbf{Yes} & small & NCEI \\
+CMIP6 (Amon/Omon) & Yes (Omon) & \textasciitilde{}16 PB distinct (\textasciitilde{}28 PB with replicas, ESGF statistics) & ESGF, Pangeo cloud \\
+CMIP7 & Yes & --- & Forcings published (Durack 2025); submission timelines per centre on CMIP7 site; REF evaluation live (GMD Aug 2026) \\
+GFDL OM4/CM4 & Yes & --- & GFDL data portal \\
+DestinE Climate DT & \textbf{Yes} & \textasciitilde{}100 GB per sim-day per model & DestinE Data Lake / Service Platform (registration) \\
+ICON / nextGEMS & Yes & 100s TB--PB & DKRZ / nextGEMS \\
+HRRR & No & \textasciitilde{}PB & AWS/GCS ODR \\
+GFS & No & --- & NOMADS/AWS \\
+GOES-16/18/19 ABI, Himawari-8/9 AHI & No & \textasciitilde{}PB & AWS ODR \\
+IMERG (GPM) & No & \textasciitilde{}10s TB & GES DISC \\
+GRACE / GRACE-FO & Indirect & small & PO.DAAC \\
+SWOT & Surface (sub-mesoscale SSH) & 10s TB & PO.DAAC/AVISO \\
+PACE & Surface BGC & 10s TB/yr & OB.DAAC \\
+NISAR & No & PB-class & ASF DAAC \\
+Sentinel-3 A/B & Surface & PB & Copernicus Data Space \\
+Sentinel-6 MF & Surface & small & EUMETSAT \\
+Copernicus Marine (CMEMS) & \textbf{Yes} & PB & marine.\allowbreak{}copernicus.\allowbreak{}eu \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+Immediate reading: the only \emph{interior-ocean} sources are reanalyses (ORAS5/6, GLORYS12, UFS-Replay), Argo/GLODAP point data, and coupled model output (CMIP, DestinE, ICON). All current FMs train on the gridded members of this list; none ingest the point data directly.
+
+\medskip
+
+\begin{landscape}
+\notesection{6. Synthesis: who covers which sphere?}
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1930\linewidth}>{\raggedright\arraybackslash}p{0.1013\linewidth}>{\raggedright\arraybackslash}p{0.1293\linewidth}>{\raggedright\arraybackslash}p{0.0827\linewidth}>{\raggedright\arraybackslash}p{0.1219\linewidth}>{\raggedright\arraybackslash}p{0.0752\linewidth}>{\raggedright\arraybackslash}p{0.2395\linewidth}@{}}
+\toprule
+\textbf{Model} & \textbf{Atmosphere} & \textbf{Ocean surface} & \textbf{Ocean interior} & \textbf{Ocean biosphere (BGC)} & \textbf{Land biosphere} & \textbf{Joint representation?} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Model} & \textbf{Atmosphere} & \textbf{Ocean surface} & \textbf{Ocean interior} & \textbf{Ocean biosphere (BGC)} & \textbf{Land biosphere} & \textbf{Joint representation?} \\
+\midrule\endhead
+\bottomrule\endfoot
+ClimaX, Stormer, ArchesWeather, AtmoRep, FCN3 & $\bullet$ & $\circ$ (SST as input in some) & -- & -- & -- & No \\
+Aurora / Aurora 1.5 & $\bullet$ & $\bullet$ (waves fine-tune; SST input) & -- & $\circ$ (CAMS air-quality is atmospheric composition, not ocean BGC) & -- & Single backbone, task-specific fine-tunes; not jointly trained \\
+Prithvi WxC & $\bullet$ & -- & -- & -- & -- & No \\
+ESFM (2026) & $\bullet$ & $\circ$ (ERA5 sfc) & -- & -- & $\circ$ (MODIS, stations) & Multi-source \emph{atmosphere}; explicit missingness --- closest to a multi-source design \\
+AIFS v2 / AIFS-ocean (2026) & $\bullet$ & $\bullet$ (SST, SSS, SSH, currents, sea ice, waves) & -- & -- & $\circ$ (snow, land) & \textbf{Yes --- jointly trained atm + surface ocean} (research model; operational v2 has waves/snow, not ocean prognostics) \\
+DLESyM-Ocean (2026) & $\circ$ (3 forcing fields) & $\bullet$ & $\bullet$ to 200 m & -- & -- & Ocean-only, designed for coupling with DLESyM atmosphere \\
+NOAA PSL emulator & -- & $\bullet$ & $\bullet$ to 500 m & -- & -- & Ocean-only \\
+GLONET / XiHe / WenHai & -- & $\bullet$ & $\bullet$ (GLORYS levels) & -- & -- & Ocean-only \\
+Sk\'akala BGC emulators & -- & -- & $\bullet$ (1-D) & $\bullet$ (52 ERSEM vars) & -- & 1-D physics+BGC, single site \\
+cBottle / Field-Space AE & $\bullet$ (km-scale generative) & $\circ$ & -- & -- & -- & Generative prior, atm \\
+Copernicus-FM, OceanMAE, TerraMind, AlphaEarth & $\circ$ (S5P trace gases) & $\circ$ (imagery) & -- & $\circ$ (chl-a imagery) & $\bullet$ & EO-image embeddings only \\
+WorldTensor (dataset) & $\bullet$ annual & $\circ$ & -- & $\circ$ (chl-a) & $\bullet$ & Substrate, no model yet \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+$\bullet$ primary  $\circ$ partial/input-only  -- absent
+
+\textbf{Reading the table:}
+\begin{itemize}
+\item The only \emph{jointly trained} two-sphere systems in 2026 are ECMWF's AIFS surface-ocean experiments (atmosphere + ocean \emph{surface}) and coupled-emulator pairs like DLESyM/DLESyM-Ocean (component models exchanging a handful of fields). Nothing pretrains a shared latent over atmosphere \textbf{and} ocean interior.
+\item Ocean BGC appears only as (a) 1-D emulators, (b) satellite chl-a imagery in EO FMs, (c) a single annual chl-a layer in WorldTensor. No model touches BGC-Argo, GLODAP or SOCAT.
+\item The DestinE Climate DT archive (coupled, km-scale, HEALPix, 1990-2040) plus ORAS6/ERA6 consistency plus ESFM-style missingness tokens are, together, the first time the \emph{ingredients} for a coupled atmosphere + ocean-interior + BGC representation model all exist. The gap is a model that (i) tokenises depth like pressure levels, (ii) treats Argo/BGC-Argo profiles as native sparse tokens (Aardvark/GraphDOP-style encoders), and (iii) is pretrained with a mixed forecast + masked-reconstruction objective so the embedding is usable for reconstruction/DA as well as prediction. As of 1 Sep 2026 no arXiv entry found in this survey claims that combination.
+\end{itemize}
+
+\medskip
+

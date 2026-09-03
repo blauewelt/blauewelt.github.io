@@ -1,0 +1,218 @@
+[
+  {
+    "slide": 36,
+    "where": "slide text, 'Where the physics helps and stops' panel; sources line 'Front. Mar. Sci. 2022 (Brodie)'; also slide-35 research-note lineage",
+    "claim": "Bottleneck (Brodie 2022): most S2S systems publish only SST, not MLD/currents/subsurface",
+    "verdict": "corrected",
+    "correction": "The paper at doi 10.3389/fmars.2022.855965 ('Toward Regional Marine Ecological Forecasting Using Global Climate Model Predictions From Subseasonal to Decadal Timescales: Bottlenecks and Recommendations') is by Minobe, Capotondi, Jacox, Nonaka & Rykaczewski (2022). No author named Brodie. The bottleneck statement itself is confirmed ('most subseasonal-to-seasonal prediction projects make only sea-surface temperature (SST) publicly available'). Cite as Minobe et al. 2022.",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2022.855965/full",
+    "severity": "high"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Gridded interior products', Architecture & data column",
+    "claim": "RF + FNN ensemble on ~1 800 O₂ floats + GLODAP",
+    "verdict": "corrected",
+    "correction": "GOBAI-O₂ was trained on 138,180 profiles from 1,022 floats (plus 21,513 profiles from 393 GLODAP cruises). '~1800' is the number of oxygen-equipped Argo floats deployed since the mid-2000s, not the number used. Write '~1 000 O₂ floats (138k profiles) + 393 GLODAP cruises'.",
+    "source": "https://essd.copernicus.org/articles/15/4481/2023/",
+    "severity": "medium"
+  },
+  {
+    "slide": 36,
+    "where": "FishMIP panel; speaker-notes term 'Cells flipped sign'",
+    "claim": "15 % of cells flipped sign between CMIP5 and CMIP6 forcing",
+    "verdict": "corrected",
+    "correction": "Tittensor et al.: '71% of grid cells indicate the same direction of change ... with 15% switching from decreases to increases and another 14% vice versa.' So ~29 % of cells flipped sign; 15 % is only the decrease-to-increase subset.",
+    "source": "https://www.nature.com/articles/s41558-021-01173-9",
+    "severity": "medium"
+  },
+  {
+    "slide": 35,
+    "where": "table row 'Interior (below 300 m)'",
+    "claim": ">10 yr everywhere for T/O₂/pH",
+    "verdict": "corrected",
+    "correction": "Frölicher et al. 2020: predictability 'increases with depth below the thermocline to more than 10 years, except in the tropical Pacific and Indian oceans, where predictability is also 3 to 5 years in the thermocline.' Not 'everywhere'.",
+    "source": "https://bg.copernicus.org/articles/17/2061/2020/",
+    "severity": "medium"
+  },
+  {
+    "slide": 35,
+    "where": "table row 'SST, pH, O₂, NPP (surface, global mean)', Predictability column",
+    "claim": ">10 yr in N. Atlantic 40–70°N and Southern Ocean for T/O₂/pH",
+    "verdict": "nuance",
+    "correction": "Paper: '>10 years ... at the surface for temperature and O₂ in the Southern Ocean and for temperature, O₂ and pH in the North Atlantic.' pH >10 yr applies to the North Atlantic only, not the Southern Ocean. 40–70°N band confirmed.",
+    "source": "https://bg.copernicus.org/articles/17/2061/2020/",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Emulators of BGC models', Architecture column; speaker-notes term 'ERSEM, BAMHBI'",
+    "claim": "70 M-param U-Net over 34 tracers, 32-d input → 16-d forecast",
+    "verdict": "nuance",
+    "correction": "BAMHBI has 28 pelagic + 6 benthic state variables (=34), but the Smith et al. emulator takes 16 predictor fields and is 'trained to predict a single target variable at a time (chlorophyll or an individual nutrient)'. It does not emulate 34 tracers. 69.74 M params, 32-day input, 16-day forecast confirmed.",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2026.1760162/full",
+    "severity": "medium"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Emulators of BGC models', Result column; speaker-notes POINT 'run in seconds instead of hours'",
+    "claim": "~1 s vs 1 h × 192 cores",
+    "verdict": "nuance",
+    "correction": "Not like-for-like: the emulator 'produces a 16-day chlorophyll forecast in a fraction of a second on a single GPU', whereas NEMO-BAMHBI 'requires on the order of one hour of wall-clock time to simulate one model year using approximately 192 CPU cores'. The 1 h figure is per model YEAR, not per 16-day forecast. Also the +41 %/+59 % gains are relative to climatology, not to the parent model.",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2026.1760162/full",
+    "severity": "medium"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'MHW forecasting', Result column",
+    "claim": "~10 % RMSE gain vs S2S, +15–17 % CSI for extremes",
+    "verdict": "nuance",
+    "correction": "~10 % RMSE vs ECMWF S2S at 40 days is confirmed (12.2 % in 2020, 11.7 % in 2021). But the 15.1/17.4/16.8 % CSI gains (40/50/60 d) are relative to the best deep-learning baseline (WenHai, FourCastNet, CIRT, ClimODE), not to S2S. State the baseline.",
+    "source": "https://arxiv.org/html/2505.22071",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'MHW forecasting', Architecture column",
+    "claim": "U-Net on SST reanalysis",
+    "verdict": "nuance",
+    "correction": "Howard et al. (Env. Data Sci. 2026): 'The input is SST and SSH at the current time step and the four previous time steps' from GLORYS12v1. SST + SSH, not SST only. ACC > 0.5 to week 6 (persistence week 3) and BSS better than ECMWF at short leads (weeks 1–5, similar at 6–7) confirmed.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12980662/",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'MHW forecasting', Caveat column",
+    "claim": "~82 % of the ocean under MHW conditions by end-June 2026 (Copernicus)",
+    "verdict": "nuance",
+    "correction": "Copernicus wording: 'Marine heatwaves expanded steadily throughout the six-month period. By the end of June, approximately 82% of the global ocean experienced marine heatwave conditions' — i.e. the fraction that experienced MHW conditions during Jan–Jun 2026 (second only to ~83 % in 2024), not necessarily the instantaneous extent at end-June. Safer: '~82 % of the ocean experienced MHW conditions in H1 2026'.",
+    "source": "https://marine.copernicus.eu/press/press-releases/persistent-ocean-warmth-and-expanding-marine-heatwaves-mark-first-half-2026",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Gap-filling & hybrid DA', Result column",
+    "claim": "DINCAE wins cross-validation (−66 % RMSLE) but DINEOF wins against independent in-situ PFTs (+68 % R²)",
+    "verdict": "nuance",
+    "correction": "The 66 % lower RMSLE is for total Chl a; for PFTs DINCAE's cross-validation RMSLE is only 16 % lower. The +68 % R² for DINEOF against in-situ PFTs is confirmed.",
+    "source": "https://gmd.copernicus.org/articles/19/1619/2026/",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'HABs & fisheries', Result column; speaker-notes term 'tinyVAST'",
+    "claim": "CNNs do not beat tinyVAST; LSTM lowers weight-at-age error; RL finds stabler policies (Kapur 2026)",
+    "verdict": "unverified",
+    "correction": "Only the abstract could be retrieved (bioRxiv full text returned 429). Abstract confirms NOAA AFSC authorship, the 'Food for Thought' framing, the three applications (LSTM weight-at-age, CNN spatio-temporal indices, RL harvest policies) and that each is a 'simple, simulated example'. The specific comparative results (CNN vs tinyVAST, LSTM error reduction, RL stability) could not be confirmed from a primary source.",
+    "source": "https://api.biorxiv.org/details/biorxiv/10.64898/2026.03.13.711664/na/json",
+    "severity": "low"
+  },
+  {
+    "slide": 36,
+    "where": "subtitle line 'CMIP6 BGC models: ...'",
+    "claim": "CMIP6 BGC models: NEMO-PISCES, MOM6-COBALT, HAMOCC, MEDUSA, MARBL, ERSEM, Darwin",
+    "verdict": "nuance",
+    "correction": "ERSEM (UK shelf-seas model) and MIT Darwin are not the BGC components of any CMIP6 ESM in the Kwiatkowski ensemble; they belong to the general 'process models' family. Rephrase as 'Process BGC models (CMIP6 and regional): ...' or drop ERSEM/Darwin from the CMIP6 label. (Kwiatkowski 2020 lists the 13 CMIP6 ESMs; none uses ERSEM or Darwin.)",
+    "source": "https://bg.copernicus.org/articles/17/3439/2020/",
+    "severity": "low"
+  },
+  {
+    "slide": 35,
+    "where": "table row 'Marine heatwaves (SST)', Predictability column",
+    "claim": "6–12 months in E. tropical Pacific, California Current, Indo-Pacific",
+    "verdict": "nuance",
+    "correction": "Jacox et al. name the 6–12-month regions as 'the Eastern Tropical Pacific and portions of the Indian Ocean, Indo-Pacific region and high-latitude Eastern Pacific'. The west coast of North America is listed among the highest-skill regions overall, but 'California Current' is not explicitly named for 6–12-month leads.",
+    "source": "https://www.nature.com/articles/s41586-022-04573-9",
+    "severity": "low"
+  },
+  {
+    "slide": 35,
+    "where": "table row 'NPP anomalies', Predictability column",
+    "claim": "tropical Pacific multi-year potential predictability exceeds SST (Séférian 2014)",
+    "verdict": "nuance",
+    "correction": "Séférian et al. 2014 report actual predictive skill from initialized ESM hindcasts 1997–2011, not perfect-model 'potential predictability': 'a predictive skill for NPP of 3 y, which is higher than that of sea surface temperature (1 y)'. Consider 'predictive skill ~3 yr vs 1 yr for SST'.",
+    "source": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1073/pnas.1315855111&resultType=core&format=json",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Ocean-colour foundation model', Architecture column",
+    "claim": "Prithvi-EO ViT-MAE, ~50 M encoder; ~512k patches",
+    "verdict": "nuance",
+    "correction": "Paper: 'Our model has 50 million parameters' (whole model, not stated as encoder-only). Patch count: paper says 470,000 training + 50,000 validation samples (520k); the Hugging Face model card says 512,000 images. '~512k' is defensible via the model card; 42×42, 16 OLCI bands + SLSTR SST, 2017–2021, 80 Longhurst regions, 188 HPLC chl, 103 PP, SSIM 0.88 vs 0.82, Apache-2.0 (model card) all confirmed.",
+    "source": "https://arxiv.org/html/2509.21273v1 ; https://huggingface.co/ibm-granite/granite-geospatial-ocean",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "speaker-notes term 'Longhurst provinces'",
+    "claim": "A classic division of the ocean into ~50–80 ecological regions",
+    "verdict": "nuance",
+    "correction": "Longhurst's own scheme has ~54 provinces (2007 edition / VLIZ shapefile; 56 codes per Wikipedia). The 80 (of 83) used by Granite-Ocean is a subdivided version citing Longhurst (2010). Say '~54 provinces (Granite-Ocean uses an 83-region subdivision)'.",
+    "source": "https://en.wikipedia.org/wiki/Longhurst_code ; https://arxiv.org/html/2509.21273v1",
+    "severity": "low"
+  },
+  {
+    "slide": 35,
+    "where": "table row 'Operational 3-D BGC state', Limits column; slide-36 speaker notes",
+    "claim": "ML \"under testing but not yet operational\" in any Copernicus BGC system (Grégoire 2026)",
+    "verdict": "nuance",
+    "correction": "Presented in quotation marks but the manuscript sentence is: 'A prediction system of the green ocean based on artificial intelligence is now under testing in different MFCs but is not yet operational.' Either quote verbatim or drop the quotation marks.",
+    "source": "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-813/egusphere-2026-813.pdf",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Chl / NPP forecasting', Result column",
+    "claim": "30–56 % lower RMSE than U-Nets at 36 months",
+    "verdict": "nuance",
+    "correction": "NPPCast abstract: 'reducing global RMSE by 30–56% on MEAN/EVGPM/SVGPM' relative to U-Net baselines, without tying the figure to the 36-month lead specifically; 36 months is the forecast horizon. Say 'over a 36-month horizon'.",
+    "source": "https://www.mdpi.com/2072-4292/17/23/3806",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Emulators of BGC models', Caveat column; speaker-notes POINT",
+    "claim": "the global NEMO-coupled PISCES emulator (Météo-France) was announced then withdrawn (Aug 2026)",
+    "verdict": "unverified",
+    "correction": "EGU26-12174 'Coupling of NEMO to a neural network emulator of PISCES' (Gow-Smith & Séférian, Météo-France) is confirmed withdrawn on 11 Aug 2026, but no abstract text remains, so 'global' cannot be verified. Drop 'global' or hedge.",
+    "source": "https://meetingorganizer.copernicus.org/EGU26/EGU26-12174.html",
+    "severity": "low"
+  },
+  {
+    "slide": 34,
+    "where": "speaker-notes term 'Chlorophyll (chl)'",
+    "claim": "the only biological variable with a 28-year global daily record",
+    "verdict": "nuance",
+    "correction": "Continuous global ocean colour began with SeaWiFS in Sept 1997, i.e. ~29 years by Sept 2026 (the OC-CCI v6 climate record runs Sept 1997–Dec 2024, ~27 years). '28' is between the two; say '~29-year' or 'since 1997'.",
+    "source": "https://climate.esa.int/en/projects/ocean-colour/",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "research-note lineage / BGC-Argo count used in Section F context",
+    "claim": "BGC-Argo 556 active floats / 1 000 target",
+    "verdict": "nuance",
+    "correction": "Confirmed as of the June 2025 OneArgo status paper ('556 floats (56% of the BGC Argo target) ... 1,000 will be equipped with BGC sensors'; 4,152 total active; Deep 219). It is a June-2025 snapshot; if used on a 1 Sep 2026 deck, date it.",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2025.1593904/full",
+    "severity": "low"
+  },
+  {
+    "slide": 37,
+    "where": "table row 'Virtual sensors', System column",
+    "claim": "CONTENT; ESPER",
+    "verdict": "unverified",
+    "correction": "ESPER (Carter et al. 2021, L&O Methods) exists and is confirmed by title. CONTENT (Sauzède et al. 2017) was not checked at source; name-only citation, no numbers claimed.",
+    "source": "https://aslopubs.onlinelibrary.wiley.com/doi/10.1002/lom3.10461",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "90",
+    "source": "",
+    "severity": "low"
+  }
+]

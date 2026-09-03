@@ -1,0 +1,222 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{xcolor}
+\definecolor{ink2}{HTML}{6F6E66}
+\definecolor{rule2}{HTML}{D5DDE3}
+\definecolor{card}{HTML}{F4F7F9}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{1}
+\hyphenation{re-ana-ly-sis fore-cast-ers em-u-la-tors bio-geo-chem-i-cal
+  ob-ser-va-tion-al ma-chine-learn-ing over-turn-ing}
+
+% --- the notes carry their own section numbering, cross-referenced in the
+% --- prose, so sub-headings are set unnumbered and added to the ToC by hand.
+\newcommand{\notesection}[1]{%
+  \subsection*{#1}\addcontentsline{toc}{subsection}{#1}}
+\newcommand{\notesubsection}[1]{\subsubsection*{#1}}
+\newcommand{\subtitleline}[1]{%
+  \vspace{-4pt}{\itshape\color{ink2}#1\par}\vspace{4pt}}
+\newcommand{\unv}{\textcolor{ink2}{\textnormal{\scriptsize[\textsc{unverified}]}}}
+
+\newenvironment{notebox}
+  {\par\medskip\noindent\begingroup\small\color{ink2}%
+   \setlength{\leftskip}{6pt}\setlength{\rightskip}{6pt}%
+   \noindent\rule{\linewidth}{0.4pt}\par\vspace{3pt}}
+  {\par\vspace{3pt}\noindent\rule{\linewidth}{0.4pt}\endgroup\par\medskip}
+\newenvironment{scopenote}
+  {\par\medskip\begingroup\small\begin{list}{}{\leftmargin=1.2em\rightmargin=1.2em}\item[]}
+  {\end{list}\endgroup\par\medskip}
+\newlist{sourcelist}{itemize}{1}
+\setlist[sourcelist]{label={},leftmargin=1.1em,itemsep=1.2pt,topsep=3pt,parsep=0pt}
+
+\setlist[itemize]{leftmargin=1.1em,itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=1.5pt,topsep=3pt,parsep=0pt}
+
+\title{The climate-prediction research landscape,\\September 2026\\
+\large seven survey notes on what has been tried, what works,\\
+and what a learned Earth-state representation would have to add}
+\author{blauewelt/earth --- research notes}
+\date{Compiled 1 September 2026 · fact-checked 2 September 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent These are the seven source notes behind the 49-slide survey
+\emph{Climate prediction landscape, 1 September 2026}. Each was written from
+primary sources --- arXiv and journal pages, model cards, institutional
+releases, data-provider documentation --- fetched on 1 September 2026, and
+re-verified on 2 September 2026 by seven independent checks covering roughly
+650 individual claims. Numbers that could not be confirmed at a primary page
+carry an \unv{} tag rather than being dropped, so the reader can see where the
+evidence thins.
+
+The notes cover, in order: machine-learning weather prediction from
+medium range to sub-seasonal (\S\ref{ch:01}); ocean forecasting and coupled
+Earth-system emulators (\S\ref{ch:02}); the ways a warming trajectory is
+produced and what they currently say (\S\ref{ch:03}); the ocean carbon sink,
+its estimation and its prediction (\S\ref{ch:04}); the AMOC, its measurement
+and the tipping debate (\S\ref{ch:05}); the predictability of the ocean
+biosphere (\S\ref{ch:06}); and the foundation models, datasets and benchmarks
+that exist to build on (\S\ref{ch:07}). Appendix~\ref{app:map} maps every
+note onto the slides it produced; Appendix~\ref{app:src} is the merged,
+deduplicated source list.
+
+The recurring finding across all seven: machine learning has taken the
+short-horizon, well-observed, densely-sampled parts of the problem ---
+medium-range weather outright, ten-day ocean surface forecasting, satellite
+retrieval --- and has contributed almost nothing to the long-horizon,
+sparsely-observed, slow-variable parts on which the climate questions
+actually turn. The ocean interior below a kilometre, the forced response to a
+CO$_2$ scenario, the overturning circulation and the carbon sink at century
+scale are all still the exclusive territory of physics-based models. Nothing
+yet pretrains a shared latent representation over the atmosphere and the
+ocean interior; no model ingests Argo, BGC-Argo, GLODAP or SOCAT point data
+directly. That gap is the subject of the deck's closing section, and the
+reason these notes were compiled.
+\end{abstract}
+
+\tableofcontents
+\vspace{6pt}
+
+\section*{How to read this volume}
+\addcontentsline{toc}{section}{How to read this volume}
+
+\notesection{What these notes are, and what they are not}
+Each note is a working survey of one part of the landscape, written to be
+dense rather than readable end to end: the tables are the payload and the
+prose is the argument that connects them. They were compiled to answer a
+specific question --- \emph{what would a learned representation of the Earth
+state have to do that existing systems do not?} --- and they are opinionated
+in that direction. Where a note says something is missing, that is a claim
+about the published literature as of 1 September 2026 and should be read as
+an absence of evidence rather than evidence of absence: negative claims of
+the form ``nobody has done X'' are the least reliable statements here, and
+are flagged as such where they occur.
+
+\notesection{How the notes relate to the slide deck}
+The deck is roughly a fifth of this material. Sections~D, E and F of the deck
+(twelve slides on the carbon sink, the AMOC and the ocean biosphere) carry
+about 1{,}300--1{,}450 words of slide text each, against 3{,}800--4{,}800
+words in the corresponding note; the speaker notes add a further
+1{,}500--1{,}800 words per section, mostly definitions for a newcomer rather
+than new evidence. What the slides keep is the headline numbers, the system
+comparison tables in reduced form, and the Earth~2 implication. What only
+lives here is the sourcing detail, the data inventories, the approach
+matrices, the per-claim \unv{} flags, and the open-problem lists.
+Appendix~\ref{app:map} gives the slide-by-slide correspondence.
+
+\notesection{Verification status}
+Every note was written from sources fetched on 1 September 2026 and then
+independently re-checked on 2 September 2026 against those same primary
+sources. Of roughly 650 checked claims, about 450 were confirmed as written,
+about 45 were corrected, and the remainder were refinements of wording. The
+corrections are folded into the text below; the substantive ones were: the
+depth reach of GLONET (21 levels spanning 0.49--5{,}274\,m, not 640\,m);
+the CMIP7 ScenarioMIP tier structure (all seven emission-driven scenarios
+are Tier~1); the AI Weather Quest scoring protocol (weeks 3 and 4, quintile
+probabilities); the overturning freshwater transport at 34.5$^\circ$S
+($F_{ov} = -0.15 \pm 0.08$\,Sv, against a total freshwater transport of
+$-0.02$\,Sv); the Ditlevsen tipping-time interval as published
+(2037--2109, against 2025--2095 in the press release); the SOCAT v2026
+observation count (44 million); the attribution of the S2S bottleneck paper
+(Minobe et al.\ 2022); and a set of model-weight licences that are more
+restrictive than the ``open weights'' headline suggests. Claims still
+unconfirmed at a primary page are tagged \unv{} in place.
+
+\notesection{Conventions}
+Transports are in sverdrups (1\,Sv $= 10^6$\,m$^3$\,s$^{-1}$); carbon fluxes
+in GtC\,yr$^{-1}$ (1\,GtC $= 3.67$\,GtCO$_2$); warming in $^\circ$C relative
+to 1850--1900 unless stated. ``Physics model'' means a numerical model that
+integrates discretised equations of motion and thermodynamics forward in
+time; ``emulator'' means a learned model trained to reproduce such a model's
+output; ``reanalysis'' means a physics model constrained to past observations
+to produce a gridded best estimate of what the past state was. Section
+numbers inside each note (``\S1.4'') are the note's own, and are printed in
+the sub-headings.
+
+\clearpage
+\input{ch01}
+\clearpage
+\input{ch02}
+\clearpage
+\input{ch03}
+\clearpage
+\input{ch04}
+\clearpage
+\input{ch05}
+\clearpage
+\input{ch06}
+\clearpage
+\input{ch07}
+
+\clearpage
+\appendix
+\section{Where each note lands in the deck}\label{app:map}
+
+The survey deck \emph{Climate prediction landscape, 1 September 2026} has 49
+slides: a three-slide framing, eight lettered sections behind divider slides,
+a synthesis section and two source slides. The correspondence is one note per
+lettered section, with the framing and synthesis slides drawing on all seven.
+
+\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.34\linewidth}@{}}
+\toprule
+\textbf{Note} & \textbf{Slides} & \textbf{Deck section} & \textbf{What the slides take from it} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Note} & \textbf{Slides} & \textbf{Deck section} & \textbf{What the slides take from it} \\
+\midrule\endhead
+\bottomrule\endfoot
+\S\ref{ch:01} AI weather \& S2S & 5--12 & A --- Atmosphere: medium range to weeks 3--6 & The four-year timeline; the two system tables (deterministic, then probabilistic generation); the lessons slide; observation-native forecasting; S2S parity and the AI Weather Quest; the scoring-pitfalls slide. \\
+\S\ref{ch:02} Ocean forecasting \& coupled emulators & 13--18 & B --- Ocean weather and coupled Earth-system emulators & The global-forecaster table; the depth-reach chart and the two ocean benchmarks; sea ice, waves and learned DA; the coupled-emulator table; the stable / variability / forced-response verdict. \\
+\S\ref{ch:03} Warming trajectories & 19--25 & C --- Warming trajectories & The six approach families; the numbers as they stand; the CMIP7 scenario chart; the acceleration debate in three camps; ocean warming; decadal prediction and direct ML time-to-threshold. \\
+\S\ref{ch:04} Ocean carbon sink & 26--29 & D --- The ocean carbon sink & The GCB2025 state and the GOBM-versus-product chart; the estimation-methods table; projection and near-term prediction. \\
+\S\ref{ch:05} AMOC & 30--33 & E --- The AMOC & What is actually measured and the contested fingerprints; the two camps and the early-warning critique; prediction methods and the first ML reconstructions. \\
+\S\ref{ch:06} Ocean biosphere & 34--37 & F --- Can we predict the ocean biosphere? & The predictability-horizon table; process models and centennial projections; where ML has actually landed in marine biogeochemistry. \\
+\S\ref{ch:07} Foundation models, data \& benchmarks & 38--42 & G --- Foundations & The foundation-model table; latent-space reuse and km-scale twins; the data landscape; the benchmark table and the evaluation gap. \\
+\midrule
+all seven & 2--4 & Framing & The question list; the sphere $\times$ horizon map (one cell per note per horizon); the seven approach families. \\
+all seven & 43--47 & H --- Synthesis for Earth 2 & The sphere-coverage matrix; the question-by-question gap map; the design implications; the honest list of what nobody has done. \\
+all seven & 48--49 & Sources & The primary-source lists, condensed from Appendix~\ref{app:src}. \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\paragraph*{What is in the notes but not on any slide.} The per-note data
+inventories (\S\ref{ch:04}.4, \S\ref{ch:05}.4, \S\ref{ch:06}.4,
+\S\ref{ch:07}) list resolution, period, licence and access route for every
+dataset considered, of which the deck shows only a summary row; the approach
+matrices score each method family on axes the deck does not display; the
+\unv{} flags are stripped from the slides entirely; and the open-problem
+sections at the end of each note are compressed to a single synthesis slide.
+Anyone building on this work should read the notes, not the deck.
+
+\clearpage
+\section{Sources}\label{app:src}
+
+Merged and deduplicated across the seven notes: \textbf{269 distinct
+sources}, each tagged with the notes that cite it. All were fetched on
+1 September 2026 unless a later date is given; the fact-check pass of
+2 September 2026 re-fetched a subset. Where a source appears in more than one
+note the longest description is kept.
+
+\input{sources}
+
+\end{document}

@@ -1,0 +1,202 @@
+\section{The AMOC: state estimation, the tipping debate, and what ML has done (as of 1 Sep 2026)}\label{ch:05}
+
+\begin{notebox}
+Survey note for the ``climate prediction research landscape'' deck. Numbers below were checked against primary sources on 2026-09-01 (see Sources). Items I could not confirm from a primary page are tagged \unv{}. Two corrections to the brief: Terhaar et al. is in \emph{Nature Communications} (not Nature Geoscience), and Ben-Yami et al. 2024 is in \emph{Science Advances} (not Nature Communications).
+\end{notebox}
+
+\medskip
+
+\notesection{0. One-paragraph summary}
+
+Direct AMOC measurement is barely two decades old. At 26.5$^\circ$N the RAPID array gives a mean of \textbf{17.0 $\pm$ 2.8 Sv (2004--Jan 2023)} with a marginally significant weakening of \textbf{1.0 [0.4--1.6] Sv/decade} (McCarthy et al. 2025), dominated by a 2004--2010 drop and a 2010s ``pause'' driven by NAO-forced natural variability (Lee et al. 2024). Whether the 20th-century AMOC declined at all is contested: SST/proxy fingerprints say \textasciitilde{}15\% (Caesar et al. 2018, 2021), heat-flux fingerprints say no decadal decline since the 1960s (Terhaar et al. 2025), and the 2026 Rahmstorf \& Caesar ``opinion'' defending a \textasciitilde{}2 $\pm$ 1 Sv decline was rejected by reviewers at EGUsphere. Meanwhile in 2026 new observational syntheses (Xing et al. 2026, \emph{Sci. Adv.}: a meridionally consistent decline in deep western-boundary transport 16.5--42.5$^\circ$N; Li et al. 2026 preprint: water-mass-transformation reconstruction) lean toward ``decline is real''. On the future, IPCC AR6 says \emph{very likely} weakening, \emph{medium confidence} of no abrupt collapse before 2100; Baker et al. 2025 (\emph{Nature}) argue Southern Ocean winds preclude full collapse this century; the Utrecht group counters with physics-based early-warning indicators (F\_ovS), a Gulf Stream precursor (2026) and rate-induced tipping at \textasciitilde{}2 $^\circ$C under fast forcing (van Westen, B\"orner \& Dijkstra, \emph{Nat. Clim. Change}, Aug 2026). Statistical tipping-time extrapolation (Ditlevsen \& Ditlevsen 2023: mid-century) is widely regarded as unreliable (Ben-Yami et al. 2024; Rietkerk et al. 2025). ML contributions so far are (i) graph-NN reconstruction of the 26.5$^\circ$N AMOC from Argo profiles (\textasciitilde{}80\% explained variance at seasonal scale, W\"olker et al. 2025), (ii) deep-learning reconstructions since 1900 that ``confirm'' 21st-century decline (Michel et al. 2025), and (iii) CNN/Koopman early-warning classifiers trained on model ensembles (Zhang et al. 2025; Nathaniel et al. 2026). No ML system yet predicts real-world AMOC beyond what initialized dynamical systems do (\textasciitilde{}3--5 yr practical skill for AMOC-related sea level).
+
+\medskip
+
+\notesection{1. Observations: what we actually measure}
+
+\notesubsection{1.1 RAPID-MOCHA-WBTS, 26.5$^\circ$N (since April 2004)}
+\begin{itemize}
+\item \textbf{Latest release:} v2024.1 covers April 2004 -- March 2024 (BODC, published 22 Sep 2025, DOI 10.5285/3f24651e-2d44-dee3-e063-7086abc0395e); a v2024.1a re-release exists (DOI 10.5285/48d0bf43-0598-ceb2-e063-7086abc062f1, listed as published 2026). The README (29 Jan 2026) notes deep eastern-boundary moorings were removed in Feb 2022 and replaced with a 2004--2022 monthly climatology, and that Florida Current cable data now carry a geomagnetic secular-variation correction.
+\item \textbf{Mean and variability:} 17.0 Sv, SD 2.8 Sv (Apr 2004--Jan 2023). Decline from \textasciitilde{}19.2 Sv (2005) to 14.6--14.9 Sv (2009--2010) (Lee et al. 2024), recovery through \textasciitilde{}2018, renewed weakening in the 2024 release (McCarthy et al. 2025).
+\item \textbf{Trend:} $-$1.0 [$-$0.4 to $-$1.6] Sv/decade over 2004--2023, ``just'' significant at 95\%. Lee et al. 2024 find ``virtually no trend during 2011--21 ($-$0.1 Sv/decade)''. The geomagnetic correction to the Florida Current record reduced the 2004--2022 AMOC trend by \textasciitilde{}40\%, leaving it ``only marginally significant''; the 1982--2023 Florida Current trend is $-$0.1 $\pm$ 0.2 Sv/decade, i.e. four decades of steady state (Volkov et al. 2024). McCarthy et al. 2025 estimate that at the current rate the signal-to-noise ratio won't exceed 2 until \textasciitilde{}2040 and 3 until \textasciitilde{}2060; a 5 Sv/decade collapse-type decline would be detectable in 10--15 yr.
+\item \textbf{Component view:} lower NADW and thermocline transports carry the climate signal; Gulf Stream and Ekman carry almost none (McCarthy et al. 2025).
+\end{itemize}
+
+\notesubsection{1.2 Western-boundary synthesis (new in 2026)}
+Xing, Elipot, Johns, Smeed, Moat \& Loder (\emph{Science Advances} 12(15), Apr 2026) combine deep western-boundary transports from four arrays: MOVE 16.5$^\circ$N (2000--2022, $-$0.67 $\pm$ 0.13 Sv/yr), RAPID-MOCHA 26.5$^\circ$N (2004--2023, $-$0.26 $\pm$ 0.07 Sv/yr), Line W 39.5$^\circ$N (2004--2014, $-$0.45 $\pm$ 0.17 Sv/yr) and RAPID-Scotian 42.5$^\circ$N (2008--2014, $-$0.10 $\pm$ 0.17 Sv/yr, n.s.). They call this a ``meridionally consistent decline'' in deep western overturning, partly offset by eastern-boundary compensation, with a shoaling of \textasciitilde{}1.7 m/yr; MOVE's rate is \textasciitilde{}9$\times$ the CMIP6-mean AMOC decline (\textasciitilde{}0.076 Sv/yr). Caveat: the western boundary is not the whole AMOC, and the MOVE trend has long been debated as partly a boundary/interior redistribution [interpretation, see Frajka-Williams et al. 2019, unverified here].
+
+\notesubsection{1.3 OSNAP (subpolar, since Aug 2014)}
+Fu, Lozier et al. (\emph{GRL} 2025): 8-year record Aug 2014--Jul 2022; MOC = 16.5 $\pm$ 3.3 Sv (full array), 16.4 $\pm$ 2.9 Sv (OSNAP East), 2.7 $\pm$ 1.3 Sv (West). ``No weakening trend \ldots{} is evident from the 8-year record'' despite strong freshening; surface-forced water-mass transformation explains 38\% of East MOC variance with \textasciitilde{}6-month lead; East and West overturning anti-correlate interannually. Public data release still covers 2014--2020 (DOI 10.35090/gatech/70342). The key structural result (Lozier et al. 2019, \emph{Science}) stands: overturning happens mostly east of Greenland, not in the Labrador Sea.
+
+\notesubsection{1.4 MOVE 16$^\circ$N, SAMBA 34.5$^\circ$S, and the South Atlantic}
+\begin{itemize}
+\item MOVE (since 2000) monitors NADW transport at 16$^\circ$N; its large negative trend is the strongest of the four western arrays (see 1.2).
+\item SAMBA at 34.5$^\circ$S operated 2009--2010 and 2013--2017 (mean 17.3 Sv). Pita et al. (2024, \emph{Frontiers Mar. Sci.}) extend to 2005--2023 using XBT/Argo/altimetry: 17.0 $\pm$ 1.6 Sv (SD 4.3), MHT 0.6 $\pm$ 0.1 PW, total meridional freshwater transport $-$0.02 $\pm$ 0.01 Sv; overturning component F\_ov $-$0.15 $\pm$ 0.08 Sv (southward) and gyre component +0.13 Sv --- the negative F\_ov is the observed sign that in box-model theory implies a bistable (salt-advection-feedback-unstable) AMOC---opposite to most CMIP models.
+\end{itemize}
+
+\notesubsection{1.5 Indirect / synthesis estimates}
+\begin{itemize}
+\item \textbf{Altimetry + Argo} (e.g. 26$^\circ$N geostrophic reconstructions, Frajka-Williams 2015; 34.5$^\circ$S AXMOC) give monthly transports with correlation \textasciitilde{}0.4--0.8 against arrays [values from training knowledge, unverified].
+\item \textbf{Hydrographic-section reconstructions:} Worthington et al. 2021 (\emph{Ocean Science}) reconstruct 26$^\circ$N back to 1981 from repeat hydrography and find no decline [unverified here].
+\item \textbf{Reanalyses (GloSea5, ORAS5, ECCO, GLORYS):} the Met Office dashboard shows GloSea5 with stronger AMOC in the late 1990s, decline to \textasciitilde{}2010, partial recovery. Reanalyses disagree on multidecadal trends (Jackson et al. 2022 review, \emph{Nat. Rev. Earth Environ.}) \unv{}. van Westen et al. 2024 report a ``robust and significant negative F\_ovS trend ($-$1.20 mSv/yr) over the past 40 years'' in reanalyses.
+\item \textbf{Heat-flux fingerprint:} Terhaar, Vogt \& Foukal (\emph{Nat. Commun.} 16:222, 15 Jan 2025) use 24 CMIP6 ESMs to relate decadal air--sea heat-flux anomalies north of a latitude to the AMOC there, then apply to ERA5 and JRA-55: the decadal-mean AMOC at 26.5$^\circ$N ``has not weakened'' 1963--2017, uncertainty $>$$\pm$1 Sv, and the method only works on decadal-to-centennial scales.
+\item \textbf{Water-mass transformation:} Li et al. (Research Square preprint, 9 Mar 2026) reconstruct since 1940 from IAPv4.2/EN4/Ishii/RG-Argo + reanalysis fluxes and find declines of 8.3 Sv/century at 26$^\circ$N, 13.7 Sv/century at 34.5$^\circ$S, 7.3 Sv/century in the subpolar cell (16--23\%), accelerating post-2004. Preprint, not peer reviewed.
+\end{itemize}
+
+\notesubsection{1.6 Paleo and SST fingerprints}
+\begin{itemize}
+\item Rahmstorf et al. 2015 and Caesar et al. 2018 (\emph{Nature}): subpolar cold blob + Gulf Stream warming SST pattern $\rightarrow$ \textasciitilde{}3 $\pm$ 1 Sv (\textasciitilde{}15\%) weakening since mid-20th century. Caesar et al. 2021 (\emph{Nat. Geosci.}): proxy synthesis, ``weakest in the last millennium'', two-step decline (19th c., mid-20th c.).
+\item Critiques: Kilbourne et al. 2022 (\emph{Nat. Geosci.} ``Atlantic circulation change still uncertain'') argue the proxy selection is incomplete and ``the expected slowdown may not have started yet''; McMonigal et al. 2025 (\emph{GRL}) show fingerprints are sensitive to forcing type; Rietkerk et al. 2025 (\emph{Nat. Clim. Change}) show EWS-like trends can arise without tipping. Gerber et al. 2025 (\emph{Nat. Commun.}, six Pa/Th cores + Bern3D) find the AMOC stable since 6.5 ka, so a projected decline would be ``unprecedented for most of the Holocene''.
+\item IPCC AR6 WG1 Ch.9: ``For the 20th century, there is low confidence in reconstructed and modelled AMOC changes because of their low agreement in quantitative trends.''
+\item The Rahmstorf \& Caesar 2026 EGUsphere ``Opinion: The AMOC is weakening -- time to take the evidence seriously'' (21 Apr 2026) combines lines of evidence in a Bayesian way to argue \textasciitilde{}2 $\pm$ 1 Sv weakening since the mid-20th century and rebuts Terhaar et al. and others; two referees and the editor rejected it for selective citation and unsupported independence assumptions. This is the sharpest current expression of the ``decline vs. hiatus'' split.
+\end{itemize}
+
+\textbf{Bottom line on detection:} No study has detected a forced decline in the direct record with high confidence; the 2004--2023 trend is marginal and roughly what CMIP6 predicts. Whether a \emph{pre}-2004 decline occurred depends on which fingerprint you trust.
+
+\medskip
+
+\notesection{2. Projections and the tipping debate}
+
+\notesubsection{2.1 Consensus baseline}
+\begin{itemize}
+\item \textbf{IPCC AR6 (2021):} AMOC ``will very likely decline over the 21st century for all SSP scenarios''; ``medium confidence that the decline will not involve an abrupt collapse before 2100''; low confidence in the \emph{quantitative} projection. Under high emissions, collapse ``as likely as not before 2300'' (MCCIP 2025 summary of AR6).
+\item \textbf{CMIP6 spread by 2100:} \textasciitilde{}24\% (4--46\%) weakening under low emissions; \textasciitilde{}39\% (17--55\%) under high emissions (Carbon Brief explainer of Weijer et al. 2020; MCCIP quotes 24\% / 32\% for SSP1-2.6 / SSP3-7.0 and an emergent-constraint \textasciitilde{}40\%, 7 $\pm$ 1 Sv). Bonan et al. 2025 constrain the decline to 5 $\pm$ 2 Sv by 2100 [cited via MCCIP, unverified].
+\item Weakening in models is driven by surface warming/stratification and reduced deep convection more than by Greenland melt.
+\end{itemize}
+
+\notesubsection{2.2 ``Weakened but stable'' camp}
+\begin{itemize}
+\item \textbf{Baker et al. 2025 (\emph{Nature}, 26 Feb):} 34 CMIP6 models under abrupt-4$\times$CO$_2$ and 7 under 0.3 Sv North Atlantic hosing. AMOC weakens 20--81\% (mean 54\%) but wind-driven Southern Ocean upwelling (2--13 Sv across models) sustains it; a Pacific MOC emerges in \textasciitilde{}91\% of 4$\times$CO$_2$ runs (mean 4.9 Sv). Expert reaction: Rahmstorf notes the surviving wind-driven cell is not the climatically important density-driven part; van Westen says the press release ``slightly oversells'' it, runs are too short and non-eddying.
+\item \textbf{Greenland melt:} Mehling \& Dijkstra 2026 (\emph{GRL}, 0.1$^\circ$ POP): realistic CESM2-CISM2 runoff reaching \textasciitilde{}0.09 Sv in 2100 (cumulative 2.5 Sv$\cdot$yr) adds only 0.6 $\pm$ 0.2 Sv extra weakening by 2080--2100 (0.5 $\pm$ 0.1 Sv at 1$^\circ$) versus 2.8 Sv under a present-day background---background stratification matters more than resolution. An EC-Earth3P-VHR eddy-rich hosing study (\emph{Ocean Science} 22, 2026) and a \emph{Science Advances} paper on ``limited impact of Greenland meltwater on abruptness and reversibility'' point the same way [latter abstract not accessible; unverified].
+\item \textbf{Terhaar/Volkov/Worthington} observational results (Section 1) support no strong forced decline yet.
+\end{itemize}
+
+\notesubsection{2.3 ``On tipping course'' camp}
+\begin{itemize}
+\item \textbf{van Westen, Kliphuis \& Dijkstra 2024 (\emph{Sci. Adv.}):} CESM1.0.5, quasi-equilibrium hosing ramp at 3$\times$10$^{-4}$ Sv/yr; AMOC collapses at model year 1758 (10--90\%: 1741--1775) from \textasciitilde{}10 to 2 Sv. The minimum of the freshwater transport by the overturning at 34$^\circ$S (\textbf{F\_ovS}) leads tipping by 25 yr (9--41). Reanalyses show F\_ovS declining at $-$1.20 mSv/yr over 40 yr $\rightarrow$ ``present-day AMOC is on route to tipping''. Follow-ups: physics-based indicators under transient CMIP6 forcing (van Westen et al. 2025, \emph{JGR-Oceans}), saddle-node bifurcation in CESM (\emph{ESD} 2025), and collapse reproduced in a strongly eddying 0.1$^\circ$ ocean-only model (van Westen et al. 2025, \emph{GRL}).
+\item \textbf{Gulf Stream precursor (van Westen \& Dijkstra, \emph{Commun. Earth Environ.}, 26 Feb 2026):} in the 0.1$^\circ$ POP collapse run (19.9 $\rightarrow$ 5.1 Sv) the Gulf Stream at 71.5$^\circ$W shifts 133 km north over 392 yr, then 219 km in 2 yr (\textasciitilde{}25 yr before collapse onset) with 6.5 $^\circ$C local warming; altimetry 1993--2024 shows +0.16$^\circ$N/decade at that longitude.
+\item \textbf{Rate-induced tipping (van Westen, B\"orner \& Dijkstra, \emph{Nat. Clim. Change}, 13 Aug 2026):} in CESM (with background hosing to make it multistable) the AMOC survives to +5.5 $^\circ$C under +0.5 ppm/yr CO$_2$ but collapses at \textasciitilde{}+2.0 $^\circ$C under +2.5 or +5 ppm/yr; the real world is at \textasciitilde{}2.6 ppm/yr. Traditional threshold estimated at +4.0 $^\circ$C (1.4--8 $^\circ$C). Depends on model freshwater bias and artificial hosing.
+\item \textbf{Noise-induced tipping (Oh et al., \emph{Nat. Commun.}, Dec 2025):} CESM1 ensembles show internal atmospheric variability can push the AMOC over the edge even after CO$_2$ stabilizes; a 5-yr delay in mitigation turns 17/28 collapsing members into 28/28. Bifurcation at \textasciitilde{}1,097--1,152 ppm in this model, which is biased stable.
+\item \textbf{Drijfhout et al. 2025 (\emph{ERL} 20:094062):} in extended CMIP6 runs, deep mixing collapses in the Labrador/Irminger/Nordic Seas by mid-century and northern overturning shuts down ($<$6 Sv) after 2100 in all SSP5-8.5 models and some SSP2-4.5/1-2.6 models; heat transport at 26$^\circ$N falls to 20--40\% of today. Widely quoted shares: 70\% (SSP5-8.5), 37\% (SSP2-4.5), 25\% (SSP1-2.6) of models [percentages from RealClimate's summary of the preprint; corrigendum exists---unverified against final text].
+\item \textbf{Shin et al. 2025 (arXiv 2503.22111):} critical-slowing-down indicators in eastern-subpolar freshwater convergence agree between observations and ESMs only in runs exceeding Paris targets, implying the observed AMOC ``could reach a tipping point much earlier'' than models suggest.
+\item \textbf{Committed-collapse probabilities (Holden, Abrams, Bieger, Lenton et al., EarthArXiv, 27 Jun 2026):} large ESM ensembles $\rightarrow$ \textasciitilde{}10\% chance collapse is already committed (23\% with larger Greenland melt), up to 80\% by 2100 under worst-case emissions. Preprint.
+\item \textbf{Dijkstra \& van Westen 2026 (\emph{Annu. Rev. Mar. Sci.} 18):} review of collapse-onset probability estimates and whether ESMs are fit for purpose.
+\end{itemize}
+
+\notesubsection{2.4 Statistical early warning and its critics}
+\begin{itemize}
+\item \textbf{Ditlevsen \& Ditlevsen 2023 (\emph{Nat. Commun.}):} variance/autocorrelation of an SST fingerprint (subpolar gyre minus 2$\times$ global mean, HadISST 1870--2020) extrapolated to a saddle-node $\rightarrow$ collapse \textasciitilde{}mid-century, best estimate 2057, 95\% range 2025--2095 (arXiv version quotes 2057; Rahmstorf 2024 summarises ``between 2025 and 2095'').
+\item \textbf{Ben-Yami et al. 2024 (\emph{Sci. Adv.}):} same method with different SST datasets/fingerprints gives 2037--2085 (HadISST) but 2131--2915 (HadCRUT5) and 3047--4781 (ERSSTv5), shifts of $\ge$70 yr from fingerprint choice alone $\rightarrow$ ``uncertainties too large to reliably estimate tipping times''.
+\item \textbf{Rietkerk et al. 2025 (\emph{Nat. Clim. Change}):} EWS trends arise from noise and non-tipping mechanisms; propose Bayesian testing of tipping-point existence.
+\item \textbf{Boers 2021 (\emph{Nat. Clim. Change})}: EWS in eight AMOC fingerprints (SST and salinity) consistent with loss of stability [training knowledge, unverified].
+\item \textbf{Rahmstorf 2024 (\emph{Oceanography}, 10 Apr 2024):} review arguing \textasciitilde{}15\% weakening since mid-century, \textasciitilde{}13\% over 70 yr from density analysis, and framing the issue as risk management: ``we'd like to be 100\% sure that it won't'' tip.
+\end{itemize}
+
+\notesubsection{2.5 Hansen et al. 2025 and community response}
+Hansen et al. (\emph{Environment}, Feb 2025, ``Global warming has accelerated\ldots{}'') assert AMOC shutdown is ``likely within the next 20--30 years'' absent strong action, calling it ``the point of no return'' due to multi-metre sea-level rise. The claim rests on accelerated ice melt scenarios rather than new AMOC observations; mainstream reactions (e.g. EPOC's public note, SMC reactions to Baker et al.) treat imminent shutdown as outside the plausible near-term range while agreeing on weakening risk. No peer-reviewed AMOC-specific rebuttal found \unv{}.
+
+\notesubsection{2.6 Subpolar gyre collapse as a separate tipping element}
+Swingedouw et al. 2021 (\emph{Ann. NY Acad. Sci.}) found abrupt subpolar-gyre convection shutdown in a subset of CMIP6 models, with faster, smaller-amplitude cooling than full AMOC collapse; 2025 \emph{ESD} papers explore bistability mechanisms and noise-driven convection collapse in conceptual models. Drijfhout et al. 2025's mid-century mixed-layer collapse is the CMIP6 expression of this element.
+
+\medskip
+
+\notesection{3. Prediction methods and claimed skill}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1864\linewidth}>{\raggedright\arraybackslash}p{0.3837\linewidth}>{\raggedright\arraybackslash}p{0.3969\linewidth}@{}}
+\toprule
+\textbf{Method class} & \textbf{Representative systems / papers} & \textbf{Claimed skill / lead} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Method class} & \textbf{Representative systems / papers} & \textbf{Claimed skill / lead} \\
+\midrule\endhead
+\bottomrule\endfoot
+Initialized decadal prediction & DePreSys, CESM-DPLE (Yeager et al. 2018 BAMS), CMIP6 DCPP multi-model (Carmo-Costa et al. 2025 ESD: 8 systems) & Positive skill for subpolar OHC at lead years 2--10, highest in Labrador Sea and eastern subpolar NA; initialization shock in ocean circulation degrades subpolar-gyre skill (Frontiers Clim. 2023). AMOC itself rarely verified directly (record too short). \\
+Sea-level fingerprint (US East Coast) & GFDL SPEAR (Commun. Earth Environ. 2023) & Coastal sea level skillfully predicted 3--10 yr ahead; the AMOC-related component gives 3--5 yr practical skill (5--7 yr perfect-model). \\
+SST-fingerprint proxies & Caesar 2018 index (SG $-$ 2$\times$GM per Ditlevsen), cold blob & State/trend proxy, not a forecast; fingerprint-model relation is model-dependent (McMonigal 2025). \\
+Salinity / freshwater indicators & F\_ovS (van Westen 2024), eastern subpolar freshwater convergence (Shin 2025), 34.5$^\circ$S salinification (Pita 2024) & F\_ovS minimum $\approx$25 yr before collapse in CESM; observed trend negative. \\
+Air--sea heat-flux fingerprint & Terhaar et al. 2025 & Decadal state reconstruction, $\pm$$>$1 Sv. \\
+Western-boundary pressure monitoring & Xing et al. 2026; Smolders et al. 2025 GRL (optimal observation locations for EWS) & Efficient trend detection (``canary''), not a forecast. \\
+Statistical EWS / extrapolation & Ditlevsen 2023, Boers 2021 & Tipping time; contested (Ben-Yami 2024). \\
+ML state reconstruction & W\"olker, Rath, Renz \& Biastoch 2025 (\emph{Ocean Science}): SUSTeR graph NN on unstructured Argo profiles + wind stress + Florida/Antilles currents, trained on VIKING20X, applied at 26.5$^\circ$N & \textasciitilde{}80\% explained variance at seasonal scale, errors $<$1 Sv; 74\% monthly; poor at 10-day and limited at yearly/decadal scales by training samples. Michel et al. 2025 (\emph{ERL} 20:064036): DL reconstruction 20--60$^\circ$N since 1900 from surface fields, trained on climate models; better agreement with RAPID than proxy indices; ``confirms'' projected 21st-century decline. Linear ML precursor: Jonsson \& Agarwal 2021 \unv{}. \\
+ML tipping precursors & Huang et al. 2024 (\emph{Nat. Mach. Intell.}: CNN for rate-induced tipping, 60--95\% accuracy 10--100 steps ahead, not yet on AMOC); Zhang et al. 2025 (arXiv 2509.06450 / \emph{Chaos Solitons Fractals} 2026: CNN gives real-time transition probabilities in a calibrated AMOC model with B-, R- and N-tipping); Nathaniel et al. 2026 (arXiv 2608.14716: Koopman EWS with learned embeddings, applied to AMOC simulations) & Classifier skill demonstrated in models only; no observational validation. \\
+Emulators / digital twins & Deep-learning emulators of CMIP AMOC and Destination-\allowbreak{}Earth-\allowbreak{}style ocean twins are discussed but I found no peer-reviewed AMOC-specific emulator with verified skill as of Sep 2026 \unv{}. &  \\
+\end{longtable}
+\endgroup
+
+\medskip
+
+\notesection{4. Data inventory}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1731\linewidth}>{\raggedright\arraybackslash}p{0.2745\linewidth}>{\raggedright\arraybackslash}p{0.5194\linewidth}@{}}
+\toprule
+\textbf{Dataset} & \textbf{Coverage} & \textbf{Access / ID} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Coverage} & \textbf{Access / ID} \\
+\midrule\endhead
+\bottomrule\endfoot
+RAPID-MOCHA-WBTS 26.5$^\circ$N v2024.1 & Apr 2004 -- Mar 2024, 12-hourly/10-day & BODC DOI 10.\allowbreak{}5285/\allowbreak{}3f24651e-\allowbreak{}2d44-\allowbreak{}dee3-\allowbreak{}e063-\allowbreak{}7086abc0395e; v2024.1a DOI 10.\allowbreak{}5285/\allowbreak{}48d0bf43-\allowbreak{}0598-\allowbreak{}ceb2-\allowbreak{}e063-\allowbreak{}7086abc062f1; rapid.\allowbreak{}ac.\allowbreak{}uk/\allowbreak{}data/\allowbreak{}data-\allowbreak{}download \\
+Florida Current cable & 1982--present, daily & NOAA AOML (geomagnetically corrected since 2024) \\
+OSNAP & Aug 2014 -- Jun 2020 public (30-day) & DOI 10.\allowbreak{}35090/\allowbreak{}gatech/\allowbreak{}70342; o-\allowbreak{}snap.\allowbreak{}org/\allowbreak{}data-\allowbreak{}access \\
+MOVE 16$^\circ$N & 2000--present & NOAA/PMEL--GEOMAR [access path unverified] \\
+SAMBA 34.5$^\circ$S + AXMOC & 2009--10, 2013--17 (moorings); 2005--2023 (XBT/\allowbreak{}Argo/\allowbreak{}altimetry) & aoml.\allowbreak{}noaa.\allowbreak{}gov/\allowbreak{}phod/\allowbreak{}SAMOC\_international/\allowbreak{}samoc\_data.\allowbreak{}php \\
+Reanalyses & GloSea5/6, ORAS5, ECCO v4r5, GLORYS12 & Met Office climate dashboard (climate.\allowbreak{}metoffice.\allowbreak{}cloud/\allowbreak{}amoc.\allowbreak{}html), CMEMS, ECCO \\
+CMIP6 & \texttt{msftmz} (z-coord streamfunction), \texttt{msftyz} (rotated grids), DCPP hindcasts & ESGF; used by Baker 2025, Drijfhout 2025, Terhaar 2025 \\
+SST fingerprint indices & HadISST/\allowbreak{}ERSSTv5/\allowbreak{}HadCRUT5 subpolar-gyre minus global mean & Caesar 2018 supplement; Ditlevsen 2023 code \\
+Paleo & Caesar 2021 proxy compilation; Gerber 2025 Pa/Th & Supplements / PANGAEA \\
+\end{longtable}
+\endgroup
+
+\medskip
+
+\begin{landscape}
+\notesection{5. Approach matrix}
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1296\linewidth}>{\raggedright\arraybackslash}p{0.1527\linewidth}>{\raggedright\arraybackslash}p{0.1152\linewidth}>{\raggedright\arraybackslash}p{0.0891\linewidth}>{\raggedright\arraybackslash}p{0.1547\linewidth}>{\raggedright\arraybackslash}p{0.1482\linewidth}>{\raggedright\arraybackslash}p{0.1534\linewidth}@{}}
+\toprule
+\textbf{Approach} & \textbf{Signal used} & \textbf{Estimates} & \textbf{Horizon} & \textbf{Key result} & \textbf{Limitation} & \textbf{Reference} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Approach} & \textbf{Signal used} & \textbf{Estimates} & \textbf{Horizon} & \textbf{Key result} & \textbf{Limitation} & \textbf{Reference} \\
+\midrule\endhead
+\bottomrule\endfoot
+Mooring array (RAPID) & Boundary density, cable, Ekman & State + trend & 2004--now & 17.0 Sv; $-$1.0 Sv/dec (marginal) & 20 yr too short; eastern moorings removed 2022 & McCarthy et al. 2025 GRL \\
+Western-boundary synthesis & Deep WB transport 4 arrays & Trend & 2000--2023 & Consistent decline 16.5--42.5$^\circ$N & WB $\ne$ total AMOC & Xing et al. 2026 Sci. Adv. \\
+Subpolar array (OSNAP) & Full-section T/S/velocity & State & 2014--2022 & 16.5 $\pm$ 3.3 Sv, no trend & 8 yr & Fu et al. 2025 GRL \\
+Heat-flux fingerprint & Air--sea heat flux (ERA5/JRA-55) via CMIP6 regression & Decadal state & 1963--2017 & No decline at 26.5$^\circ$N & $\pm$$>$1 Sv; decadal only & Terhaar et al. 2025 Nat. Commun. \\
+SST fingerprint & Cold blob $-$ GS warming & Trend & 1870--now & \textasciitilde{}3 $\pm$ 1 Sv (15\%) weakening & Model-dependent fingerprint; other drivers & Caesar et al. 2018 Nature \\
+Proxy synthesis & Sediment, coral, $\delta$$^1$$^8$O etc. & Trend & 1600--now & Weakest in millennium & Proxy selection (Kilbourne 2022) & Caesar et al. 2021 Nat. Geosci. \\
+WMT reconstruction & T/S obs + flux reanalysis & Trend & 1940--now & 16--23\% decline & Preprint; mixing assumptions & Li et al. 2026 preprint \\
+CMIP6 projection & Coupled ESMs & Future state & 2100 & $-$24\% (low) to $-$39\% (high) & Freshwater bias; no eddies & AR6; Weijer 2020 \\
+Wind-driven floor & 34 CMIP6 4$\times$CO$_2$ / hosing & Collapse yes/no & 2100+ & No full collapse; SO upwelling sustains 2--13 Sv & Short runs; non-eddying & Baker et al. 2025 Nature \\
+Physics EWS (F\_ovS) & 34$^\circ$S overturning freshwater transport & Tipping proximity & \textasciitilde{}25 yr lead & Reanalysis F\_ovS falling $-$1.2 mSv/yr & Single model; hosing & van Westen et al. 2024 Sci. Adv. \\
+Gulf Stream precursor & Latitude at 71.5$^\circ$W & Tipping onset & \textasciitilde{}25 yr & Abrupt 219 km jump before collapse & One 0.1$^\circ$ run & van Westen \& Dijkstra 2026 \\
+Rate-induced tipping & CO$_2$ ramp rate & Threshold & 21st c. & \textasciitilde{}2 $^\circ$C at $\ge$2.5 ppm/yr & Artificial hosing & van Westen, B\"orner \& Dijkstra 2026 NCC \\
+Statistical EWS & Variance/AC of SST index & Tipping time & 2025--2095 & Mid-century & Dataset/\allowbreak{}fingerprint sensitivity & Ditlevsen 2023; Ben-Yami 2024 \\
+Ensemble probability & ESM large ensembles & P(committed collapse) & now--2100 & 10--23\% now & Preprint & Holden et al. 2026 \\
+Decadal prediction & Initialized coupled models & Multi-yr state & 2--10 yr & Skill in subpolar OHC, coastal SL 3--5 yr & Init. shock; AMOC unverifiable & Carmo-Costa 2025; GFDL 2023 \\
+ML reconstruction & Argo profiles (graph NN) & Monthly--seasonal state & now-cast & R$^2$ $\approx$ 0.8 seasonal, $<$1 Sv & Weak at decadal; sim-to-real gap & W\"olker et al. 2025 Ocean Sci. \\
+ML reconstruction & Surface fields (DL, model-trained) & Trend since 1900 & hindcast & Matches RAPID better than proxies & Model-trained priors & Michel et al. 2025 ERL \\
+ML EWS & CNN / Koopman embeddings & P(transition) & tens of yr (model time) & Beats CSD indicators in models & No obs validation & Zhang 2025; Nathaniel 2026 \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\medskip
+
+\notesection{6. Open problems --- and where a learned interior-ocean representation could help}
+
+\begin{enumerate}
+\item \textbf{Sparse-to-transport inversion.} The RAPID mean and its trend rest on a handful of boundary moorings plus a cable; eastern deep moorings were withdrawn in 2022 and replaced by climatology. W\"olker et al. show a graph NN on Argo profiles recovers \textasciitilde{}80\% of seasonal variance at 26.5$^\circ$N, but degrades at decadal scale for lack of training samples. A foundation-style representation of 3-D T/S (Argo, Deep Argo, hydrography, gliders) coupled to altimetry and OBP could (a) provide array-independent AMOC estimates at \emph{any} latitude, (b) quantify how much of the 26.5$^\circ$N trend is boundary redistribution vs. basin-wide change (the Xing et al. eastern-compensation question), and (c) extend to 34.5$^\circ$S where SAMBA is intermittent and F\_ovS matters most.
+\item \textbf{Forced signal vs. internal variability.} McCarthy et al. put S/N $>$ 2 at \textasciitilde{}2040; Lee et al. attribute the 2010s pause to NAO-driven natural strengthening. A representation trained across CMIP6/OMIP large ensembles and reanalyses could learn optimal fingerprints for detection (generalizing Terhaar's heat-flux regression and the SST fingerprints, which are model-dependent per McMonigal 2025) and give calibrated attribution of the observed record.
+\item \textbf{Cross-model generalization and the sim-to-real gap.} Every ML AMOC product so far is trained on one or a few models (VIKING20X, CESM, CMIP6 subsets). Model freshwater biases (F\_ovS sign, Pita 2024 vs. CMIP) are precisely where models disagree with reality; an embedding that is explicitly invariant to model identity, or fine-tuned on observations, would address the main objection to both the ``stable'' (Baker) and ``on course'' (van Westen) camps.
+\item \textbf{Early warning that is physical rather than statistical.} Ben-Yami/Rietkerk show extrapolated tipping times are not robust. Learned representations could instead track physically grounded indicators (F\_ovS, subpolar freshwater convergence, mixed-layer depth in the Irminger/Nordic Seas, Gulf Stream latitude) jointly and estimate P(transition) in the spirit of Zhang et al. 2025, but against observations, with Smolders et al.'s optimal observation locations guiding what to assimilate.
+\item \textbf{Rate dependence.} The Aug 2026 NCC result makes the \emph{trajectory} of forcing a state variable; prediction systems that only condition on current state will miss rate-induced pathways. Emulators must ingest forcing history.
+\item \textbf{Eddies and boundary currents.} Collapse dynamics survive at 0.1$^\circ$ (van Westen 2025), but Greenland melt impacts appear background-state-dominated (Mehling 2026). Learned super-resolution of boundary currents/overflows in coarse ESMs is an open avenue.
+\item \textbf{Verification.} No AMOC forecast can be verified against the direct record beyond \textasciitilde{}20 yr; any ML claim of decadal AMOC skill should be benchmarked against DCPP hindcasts of subpolar OHC and US-East-Coast sea level (the two quantities with demonstrated 3--10 yr skill), and against reanalysis AMOC with stated uncertainty.
+\end{enumerate}
+
+\medskip
+

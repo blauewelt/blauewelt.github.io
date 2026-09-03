@@ -1,0 +1,192 @@
+\section{Can we predict the ocean biosphere?}\label{ch:06}
+\subtitleline{Marine ecosystem / biogeochemistry prediction from days to decades, and what ML has done (status: 1 September 2026)}
+
+\begin{scopenote}
+Scope note. ``Ocean biosphere prediction'' spans three very different problems that are often conflated: (i) \textbf{retrieval/estimation} of a present-day biological state from proxies (ocean colour, T/S/O2 $\rightarrow$ nutrients); (ii) \textbf{short-range to seasonal forecasting} of that state; (iii) \textbf{decadal-to-centennial projection} under forcing. Skill, data and methods differ sharply across the three. Numbers below were checked against primary sources on 2026-08-31/09-01; items marked \textbf{\unv{}} could not be checked at source (paywall/robots) and rest on prior knowledge or secondary summaries.
+\end{scopenote}
+
+\medskip
+
+\notesection{1. What is being predicted}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2588\linewidth}>{\raggedright\arraybackslash}p{0.2760\linewidth}>{\raggedright\arraybackslash}p{0.4322\linewidth}@{}}
+\toprule
+\textbf{Target} & \textbf{Why it matters} & \textbf{Dominant observing constraint} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Target} & \textbf{Why it matters} & \textbf{Dominant observing constraint} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{Chlorophyll-a / phytoplankton biomass} & Base of food web; only biological variable with a \textasciitilde{}28-yr global daily satellite record & Ocean colour (surface only, cloud gaps, log-space errors of \textasciitilde{}0.2--0.6 log10 units) \\
+\textbf{Net primary production (NPP)} & Carbon fixation (\textasciitilde{}50 Pg C yr-1); fisheries yield & No direct satellite measurement --- always a model (VGPM/CbPM/CAFE) on top of chl; five standard algorithms span roughly 46--66 Pg C yr-1 in climatology (Ryan-Keogh et al. 2023) \\
+\textbf{Phenology (bloom timing)} & Trophic match/mismatch, fish recruitment & Needs daily cloud-free chl; 20+ years for trend detection (Henson et al. 2018) \\
+\textbf{Community composition / PFTs} & Export efficiency, HABs, food quality & Multispectral retrievals weak; PACE hyperspectral since 2024 \\
+\textbf{Oxygen (deoxygenation, OMZs)} & Habitat compression, N-cycle & BGC-Argo + GLODAP; GOBAI-O2 trend $-$1.19 $\pm$ 0.05 $\mu$mol kg-1 dec-1 over 0--2 km, 2004--2022 (Sharp et al. 2023) \\
+\textbf{Nutrients (NO3, PO4, Si, Fe)} & Control NPP outside light-limited zones & Sparse; mostly inferred via neural nets from T/S/O2 \\
+\textbf{pH / $\Omega$arag (acidification)} & Calcifiers, extremes & Well-predictable surface trend; extremes harder \\
+\textbf{Marine heatwaves (MHWs) \& ecological impact} & Mass mortality, kelp/\allowbreak{}seagrass/\allowbreak{}coral loss (Smith et al. 2023) & SST is the best-observed variable; impact prediction lags far behind SST prediction \\
+\textbf{Harmful algal blooms} & Public health, aquaculture & Coastal, species-specific, label-scarce \\
+\textbf{Fish biomass / distributions} & Food security & FishMIP; stock assessments; catch data \\
+\textbf{Zooplankton} & Trophic link & CPR survey, nets; essentially no operational prediction \\
+\textbf{Ocean colour ``greening''} & Detection of climate-change signal & Cael et al. (2023, corrected 2024): trends in MODIS-Aqua Rrs (2002--2022) at 95\% confidence over \textbf{40\%} of the surface ocean (original paper said 56\%; corrected), vs \textasciitilde{}10\% for univariate chl \\
+\textbf{Export / biological carbon pump} & Carbon sequestration & Almost no direct global time series; BGC-Argo + ML is changing this (Liniger et al. 2025: Southern Ocean NCP rising \textasciitilde{}1\% yr-1 2004--2022) \\
+\end{longtable}
+\endgroup
+
+\medskip
+
+\notesection{2. Physics-/process-based approaches}
+
+\notesubsection{2.1 Coupled BGC models inside ESMs and CMIP6 projections}
+The workhorses are NPZD-family models embedded in ocean GCMs: \textbf{NEMO-PISCES} (IPSL, CNRM, Mercator), \textbf{MOM6-COBALT} (GFDL), \textbf{HAMOCC} (MPI, NorESM), \textbf{MEDUSA} (UKESM), \textbf{MARBL} (CESM), \textbf{ERSEM} (UK shelf seas, Met Office/PML), \textbf{BFM}, \textbf{ERGOM} (Baltic), and the trait-based \textbf{MIT Darwin} model. Typical complexity: 20--50+ prognostic tracers, 2--4 phytoplankton and 1--3 zooplankton classes.
+
+\textbf{Kwiatkowski et al. (2020, \emph{Biogeosciences})} assessed 13 CMIP6 ESMs. By 2080--2099 (vs 1870--1899), SSP1-2.6 / SSP5-8.5 give: SST +1.42 $\pm$ 0.32 / +3.47 $\pm$ 0.78 $^\circ$C; surface pH $-$0.16 $\pm$ 0.002 / $-$0.44 $\pm$ 0.005; subsurface (100--600 m) O2 $-$6.36 $\pm$ 2.92 / $-$13.27 $\pm$ 5.28 mmol m-3; euphotic nitrate $-$0.52 $\pm$ 0.23 / $-$1.06 $\pm$ 0.45 mmol m-3; \textbf{global NPP $-$0.56 $\pm$ 4.12 \% / $-$2.99 $\pm$ 9.11 \%}. The NPP inter-model SD straddles zero --- individual models project both increases and decreases, model uncertainty exceeds scenario uncertainty, and inter-model NPP uncertainty \emph{grew} relative to CMIP5. Lesson for the deck: pH is a near-deterministic function of CO2; SST and O2 have robust sign but large magnitude spread; NPP has no agreed sign.
+
+\textbf{FishMIP --- Tittensor et al. (2021, \emph{Nature Climate Change})}: nine global marine ecosystem models forced by two CMIP6 ESMs (IPSL-CM6A-LR, GFDL-ESM4). Global marine animal biomass declines \textasciitilde{}\textbf{7\%} (SSP1-2.6) and \textasciitilde{}\textbf{19\%} (SSP5-8.5) by 2099 relative to 1990--1999 --- 2--2.5 percentage points steeper than CMIP5-based estimates. Model agreement $>$80\% in most regions but only \textasciitilde{}50\% in subtropical gyres; 15\% of grid cells flipped sign between CMIP5 and CMIP6 forcing. Projections exclude fishing and adaptation, and a large share of the spread is inherited from ESM NPP disagreement.
+
+\notesubsection{2.2 Operational short-range forecasting (days)}
+\textbf{Copernicus Marine GLOBAL\_ANALYSISFORECAST\_BGC\_001\_028}: NEMO v3.6 + PISCES at 1/4$^\circ$, 50 levels, \textbf{10-day daily-updated 3-D forecast} of chl, NO3, PO4, Si, Fe, O2, NPP, phytoplankton, zooplankton, pH and pCO2. Assimilation is \textbf{surface chlorophyll only} (SAM2 Kalman filter, weekly cycle, 500-km smoothing), with a 1-year climatological relaxation applied to nutrients/O2/carbonate to prevent drift. Reported skill (QUID): surface chl vs satellite r = 0.81, RMSD 0.59 log10 (2008--2018 hindcast; daily RMSD 0.19 log10); nitrate vs BGC-Argo r = 0.98, RMSD 2.81 $\mu$mol kg-1 with the nitracline \textasciitilde{}30 m too shallow; O2 vs BGC-Argo r = 0.96, RMSD 16.6 $\mu$mol kg-1, OMZs over-oxygenated by \textasciitilde{}13 $\mu$mol kg-1. The system switched from weekly to daily forecasts in Nov 2025. Gr\'egoire et al. (2026, EGUsphere preprint) review the seven Copernicus BGC production centres (ERGOM $\rightarrow$ ERSEM/BFM/PISCES); they state that AI/ML for BGC is ``currently under testing but not yet operational'', and reviewers noted that several regional systems still run without any BGC data assimilation.
+
+\notesubsection{2.3 Seasonal-to-decadal marine ecosystem prediction}
+\begin{itemize}
+\item \textbf{Park et al. (2019, \emph{Science})} --- GFDL CM2.1 + COBALT initialized hindcasts, evaluated against SeaWiFS/MODIS chl 1997--2017. Skilful chlorophyll prediction one season ahead in many regions; up to \textasciitilde{}12 months in the tropical Pacific (ENSO-driven, best for fall/winter targets); up to \textasciitilde{}24 months (two growing seasons) in the subtropical-to-temperate North Atlantic, where winter re-emergence of subsurface nutrient anomalies carries memory --- chl is unpredictable in winter but skilful spring--autumn. Demonstrated downstream skill for annual fish catch in selected LMEs.
+\item \textbf{S\'ef\'erian et al. (2014, \emph{PNAS})} --- multiyear ($\approx$3-yr) potential predictability of tropical Pacific NPP, exceeding that of SST, via nutrient/thermocline memory \textbf{[unverified --- paywalled; from prior knowledge]}.
+\item \textbf{Krumhardt et al. (2020, \emph{GBC})} --- CESM-DPLE: NPP interannual anomalies potentially predictable 1--3 yr ahead where NPP is nutrient-supply-controlled (subtropics, tropics); low predictability where light/temperature/MLD control (subpolar Southern Ocean); beats persistence for $>$1 yr in some LMEs.
+\item \textbf{Fr\"olicher et al. (2020, \emph{Biogeosciences})} --- GFDL-ESM2M perfect-model: SST, pH, O2 and NPP all have \textasciitilde{}3-yr global-mean surface predictability; $>$10 yr at the surface in the North Atlantic (40--70$^\circ$N) and Southern Ocean for T/O2/pH; $>$10 yr everywhere below 300 m; NPP in the Southern Ocean $<$1 yr.
+\item \textbf{Koul et al. (2026, EGUsphere preprint)} --- MOM6-COBALT-NWA12 (1/12$^\circ$) downscaling SPEAR decadal predictions for the Northeast US shelf: bottom temperature skilful over 10 lead years; \textbf{bottom pH skilful and better than persistence at all leads} (trend-dominated); bottom O2 and $\Omega$arag skill vanishes beyond \textasciitilde{}2 yr.
+\item \textbf{MHW prediction (dynamical)} --- Jacox et al. (2022, \emph{Nature}): 73-member NMME ensemble; significant MHW skill nearly everywhere to \textasciitilde{}2 months, moderate at 3--6 months over large areas, 6--12 months in some regions (eastern tropical Pacific, California Current, Indo-Pacific north of Australia); worst in the Southern Ocean and western boundary currents; observed vs predicted mean MHW duration r = 0.83. Mogen et al. (2024, \emph{Nature Geoscience}): CESM-SMYLE predicts MHWs and $\Omega$arag extremes up to \textasciitilde{}12 months, H+ extremes less so. Ren, Liu \& Zhang (2026, \emph{Nat. Commun.}): ocean dynamics lengthen/intensify MHWs (eastern tropical Pacific +45\% duration, +47\% intensity vs slab ocean) and give the North Atlantic \textasciitilde{}5-yr AMOC-linked potential predictability.
+\end{itemize}
+
+Bottleneck (Minobe et al. 2022 (Minobe, Capotondi, Jacox, Nonaka \& Rykaczewski), \emph{Front. Mar. Sci.}): most S2S/seasonal systems publish only SST, not MLD/currents/subsurface fields, throttling regional ecological forecasting and forcing statistical downscaling.
+
+\medskip
+
+\notesection{3. Machine-learning approaches}
+
+\notesubsection{3.1 Retrieval: satellites}
+\begin{itemize}
+\item \textbf{OC-CCI v6} (ESA CCI): merged SeaWiFS/MODIS/MERIS/OLCI/VIIRS at 4 km, Sept 1997 $\rightarrow$ Dec 2024, with per-pixel uncertainties; the standard training/validation target for most ML chl work.
+\item \textbf{PFTs from multispectral colour}: Xi et al. (2025, \emph{Copernicus OSR9}) use a random-forest ``machine-learning-based ensemble'' to harmonize sensors and report 2002--2023 trends: diatoms and dinoflagellates increasing, haptophytes and prokaryotes decreasing, strongest at high latitudes/coasts; 2023 anomalies +24\% diatoms, +9.4\% dinoflagellates.
+\item \textbf{PACE / OCI} (launched Feb 2024; $>$200 bands UV--NIR) is the first global hyperspectral ocean-colour sensor; PVST validation cruises in the northern Indian Ocean and around Africa ran in early 2025 (NASA, July 2026). Early ML products: a 2026 \emph{Int. J. Appl. Earth Obs.} paper on ``global estimation of phytoplankton functional types using PACE OCI hyperspectral data and a deep ensemble'' and a 2026 \emph{Remote Sens. Environ.} mixture-of-experts + VAE hybrid for estuarine/coastal PFT retrieval \textbf{[titles verified; contents unverified --- robots-blocked]}. LaHaye, Luis \& Gierach (2025/26, \emph{Earth \& Space Sci.}) fuse VIIRS/MODIS/Sentinel-3 with PACE-OCI and EMIT hyperspectral data using self-supervised deep belief networks + hierarchical clustering for HAB severity/species (81--100\% per-class accuracy in the Gulf of Mexico and Southern California, 2018--19 validation).
+\item \textbf{Ocean-colour foundation model}: \textbf{IBM Granite-Geospatial-Ocean} (Dawson et al., arXiv 2509.21273, Sept 2025; IBM Research Europe, STFC Hartree, Exeter, PML; Apache-2.0 on Hugging Face). Prithvi-EO-derived ViT masked autoencoder (\textasciitilde{}50 M-param encoder), pretrained on \textasciitilde{}470k--512k 42$\times$42 px Sentinel-3 OLCI (16 bands) + SLSTR patches, 2017--2021, stratified across 80 Longhurst provinces. Fine-tuned on \textbf{188 in-situ HPLC chl points} and \textbf{103 primary-production measurements}. Result: at 25\% of the fine-tuning data the FM significantly beats a randomly-initialized network for PP; chl RMSE similar but spatial structure better (SSIM 0.88 vs 0.82). This is the existence proof that a self-supervised ocean-colour backbone can be adapted with O(100) labels --- but it is still surface-only and retrieval, not forecasting.
+\end{itemize}
+
+\notesubsection{3.2 Retrieval: in-situ proxies (the ``virtual sensor'' lineage)}
+\textbf{CANYON-B} (Bittig et al. 2018) Bayesian NN ensemble: T, S, O2, position, date $\rightarrow$ NO3, PO4, Si, pH, AT, DIC; global RMSE \textasciitilde{}0.68 $\mu$M NO3, 0.051 $\mu$M PO4, 2.3 $\mu$M Si --- but in the Peruvian upwelling errors grow 12--13$\times$ (8.4 $\mu$M NO3), motivating regional retrains (CANYON-PU, \textasciitilde{}50\% lower error; Frontiers 2025). \textbf{CONTENT} (Sauz\`ede et al. 2017) and \textbf{ESPER} (Carter et al. 2021) are the sibling products \textbf{[details unverified]}. These NNs are what turn a BGC-Argo O2 float into a nutrient/carbonate float and underpin the Copernicus CANYON-MULTIOBS product.
+
+\textbf{Gridded ML products}: \textbf{GOBAI-O2} (Sharp et al. 2023, \emph{ESSD}): random forests + feed-forward NNs (ensemble, 7 regional models) trained on \textbf{1,022 O2 floats} (138,180 profiles) + GLODAPv2.2022 (393 cruises, 21,513 profiles) --- \textasciitilde{}1,800 is the number of oxygen-equipped Argo floats deployed since the mid-2000s, not the number used, mapped onto Roemmich--Gilson T/S; 1$^\circ$$\times$monthly$\times$58 levels, 0--2 km, 86\% of ocean area, 2004--2022; global upper-2 km trend $-$1.19 $\pm$ 0.05 $\mu$mol kg-1 per decade ($-$0.79 $\pm$ 0.04 \% dec-1). An ML air--sea O2-flux product built on it is in ESSD discussion (2025). ML4O2 (Ito et al. 2024, \emph{JGR-MLC}) is a parallel effort \textbf{\unv{}}. Liniger et al. (2025, \emph{GBC}): ANN on SOCCOM nitrate constrained by B-SOSE $\rightarrow$ Southern Ocean export \textasciitilde{}3.9 Pg C yr-1, NCP rising \textasciitilde{}1\% yr-1, 2004--2022.
+
+\notesubsection{3.3 Gap-filling and reconstruction}
+\begin{itemize}
+\item CNN-based global daily gap-filled chl 2001--2021 (Yu et al. 2023, \emph{ESSD}).
+\item Ford et al. (2026, \emph{ESSD}): spatially complete OC-CCI v6 record 1997--2024 at 0.25$^\circ$ monthly, using kriging plus a BGC-Argo-derived relationship for the polar-winter gap (not ML; RMSD \textasciitilde{}0.4 log10 vs HPLC).
+\item Mehdipour et al. (2026, \emph{GMD}): DINEOF vs DINCAE for Atlantic PFTs --- DINCAE wins cross-validation (66\% lower RMSLE for total chl) but \textbf{DINEOF wins against independent in-situ data} (68\% higher R$^2$). A cautionary result: internal metrics overstate DL gap-fillers.
+\item Dorffer et al. (2025, arXiv 2503.11532): 4DVarNet trained observation-only on gappy Mediterranean bbp443 --- 34\% lower RMSLE than DINEOF.
+\end{itemize}
+
+\notesubsection{3.4 Emulators, hybrid DA and forecasting}
+\begin{itemize}
+\item \textbf{Smith et al. (2026, \emph{Front. Mar. Sci.})} --- 70 M-param 3-D U-Net emulator of NEMO--BAMHBI (Black Sea; 34 tracers): 32-day input $\rightarrow$ 16-day forecast; +41\% chl / +59\% phosphate skill vs baselines; \textbf{\textasciitilde{}1 s on one GPU vs \textasciitilde{}1 h on 192 CPU cores}.
+\item \textbf{Sk\'akala et al. (2026, arXiv 2606.27168, PML)} --- LSTM and physics-informed 1-D CNN emulators of ERSEM (52 pelagic tracers, 100 layers, NW European shelf) covering 10-day, seasonal and 22-yr (2004--2025) horizons; emulators trained on reanalysis beat the ERSEM forecast skill score for phytoplankton and zooplankton by 50--60\%; 1-D only, CNN training unstable.
+\item \textbf{Ouala et al. (2026, \emph{GRL}) ``Neural-BGC''}: observation-driven emulator for hybrid physical--BGC modelling \textbf{[abstract only; paywalled]}. \textbf{Gow-Smith \& S\'ef\'erian (M\'et\'eo-France)} coupled NEMO to an NN emulator of PISCES (EGU26 abstract, later withdrawn). A 2024 \emph{Ocean Modelling} paper emulated ESM surface chl from physical fields \textbf{\unv{}}.
+\item \textbf{Hybrid ML-DA} --- Higgs et al. (2026, \emph{Biogeosciences}): ANNs learn state-dependent multivariate covariances (ML-OI) or analysis increments end-to-end (ML-EtE) in 1-D GOTM-FABM-ERSEM; improves updates to unobserved nutrients/PFTs from chl-only observations, mostly at leads $<$5 days.
+\item \textbf{Equation discovery} --- Wang et al. (2026, \emph{GRL}, doi 10.1029/2025GL121380): symbolic regression rediscovers a simpler six-equation colloidal-iron scheme from sparse synthetic samples; full-water-column sampling beats fixed-depth sampling.
+\item \textbf{Pure-DL seasonal chl forecasting} --- Park, Park, Ham et al. (EGUsphere 2025-5673): a small CNN forecasts LME chl 1--24 months ahead; significant annual skill in 13 LMEs, comparable to the GFDL-COBALT 12-member system in the Mediterranean and Agulhas, and applied to fish-catch forecasting. \textbf{NPPCast} (Li et al. 2025, \emph{Remote Sensing}): causal-dilated CNN pretrained on CESM2 NPP then fine-tuned on satellite NPP, 36-month horizon, 30--56\% lower RMSE than U-Net baselines.
+\item \textbf{MHW DL forecasting} --- Indian Ocean U-Net (Cambridge \emph{Environmental Data Science}, 2026): ACC $>$0.5 to week 5--6 vs week 3 for persistence; better Brier skill than ECMWF at short leads, but ECMWF better SEDI for binary events. \textbf{Ocean-E2E} (Shu et al., Tsinghua, arXiv 2505.22071): hybrid differentiable-advection + neural assimilation at 0.5$^\circ$ global / 0.25$^\circ$ Pacific, 40--60-day forecasts, \textasciitilde{}10\% RMSE reduction vs S2S and 15--17\% CSI gain for extreme MHWs. Sun et al. (2024, \emph{ERL}) is the earlier ``DL improves sub-seasonal MHW forecast'' paper \textbf{[numbers unverified]}. Context: Copernicus reports \textasciitilde{}82\% of the global ocean under MHW conditions by end-June 2026 and July 2026 as the most extensive intense-MHW month in 34 years; the new MHW-MAD dataset (ESSD 2025 discussion) provides multi-definition MHW fields 1982--2024 at 0.05$^\circ$.
+\item \textbf{HABs} --- Bnoussaad et al. (2025/26, arXiv 2607.07834): tree ensembles on CMEMS SST, upwelling index, chl and PFTs with 0--45-day lags predict \emph{Pseudo-nitzschia} HAB occurrence along Portugal; ROC-AUC 0.77 $\pm$ 0.06 under strict year- and cluster-blocked CV.
+\item \textbf{Fisheries} --- Kapur, Adams, Lapeyrolerie \& Thorson (NOAA, bioRxiv Mar 2026): LSTMs lower weight-at-age forecast error; CNNs do \emph{not} beat the existing tinyVAST spatio-temporal index; RL finds stabler harvest policies. Framed explicitly as ``food for thought'', not operational.
+\item \textbf{LLM / ``marine ecosystem foundation model''}: as of 1 Sep 2026 no peer-reviewed general-purpose marine-ecosystem foundation model beyond ocean-colour backbones (Granite-Ocean; WEkEO hosting) was found; claims of such should be treated as \textbf{\unv{}}.
+\end{itemize}
+
+\medskip
+
+\notesection{4. Data landscape (2026)}
+
+\begingroup\small\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.2633\linewidth}>{\raggedright\arraybackslash}p{0.3825\linewidth}>{\raggedright\arraybackslash}p{0.3213\linewidth}@{}}
+\toprule
+\textbf{Dataset} & \textbf{Content} & \textbf{Status} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Dataset} & \textbf{Content} & \textbf{Status} \\
+\midrule\endhead
+\bottomrule\endfoot
+\textbf{OC-CCI v6} & Merged chl, Rrs, IOPs, 4 km, 1997--Dec 2024; CCI+ Phase 2 since May 2025 & Backbone climate record \\
+\textbf{GlobColour / Copernicus OC}, MODIS-Aqua (2002--; degrading), VIIRS, Sentinel-3 OLCI A/B (300 m) & Operational ocean colour & OLCI is the Granite-Ocean pretraining source \\
+\textbf{PACE OCI} & Hyperspectral ($>$200 bands), Feb 2024-- & Data flowing; PFT products emerging \\
+\textbf{BGC-Argo} & O2, NO3, pH, chl-a, bbp, Ed. Census (Dec 2022): 1,811 floats ever, \textasciitilde{}252k O2 profiles; \textbf{556 active BGC floats in June 2025 = 56\% of the OneArgo 1,000 target} (Deep Argo 219/1,200; total Argo 4,152) & Only interior BGC time series; pH high-quality fraction just 48\% \\
+\textbf{GLODAPv2.2023} & 1,108 cruises, $>$1.4 M samples, 13 variables, 1972--2021 & Bottle standard for O2/\allowbreak{}nutrients/\allowbreak{}carbonate \\
+\textbf{World Ocean Atlas 2023} & Climatologies incl. O2, nutrients &  \\
+\textbf{Copernicus BGC reanalysis / forecast} & PISCES 1/4$^\circ$ global; regional ERSEM/BFM/ERGOM & Chl-only assimilation \\
+\textbf{CMIP6 BGC variables} & chl, intpp, o2, ph, no3, epc100 & 13 ESMs with full BGC (Kwiatkowski 2020) \\
+\textbf{MHW products} & NOAA OISST-based, Copernicus bulletins, MHW-MAD (0.05$^\circ$, 1982--2024) &  \\
+\textbf{Tara Oceans, CPR survey, eDNA, MAREDAT} & Omics/\allowbreak{}composition, zooplankton (CPR since 1931), plankton climatologies & Sparse, campaign-based; almost no ML forecasting uses them yet \textbf{[general knowledge]} \\
+\end{longtable}
+\endgroup
+
+\medskip
+
+\notesection{5. Predictability limits --- what is predictable, for how long}
+
+\begin{enumerate}
+\item \textbf{Physics sets the ceiling; biology adds noise.} Chl/NPP predictability beyond weeks exists only where a slow physical reservoir controls nutrient supply: ENSO in the tropical Pacific (\textasciitilde{}12 months), winter re-emergence of subsurface nutrient anomalies in the subtropical/temperate North Atlantic (\textasciitilde{}24 months), thermocline memory in the tropics (1--3 yr). Where light, temperature or MLD dominate (subpolar Southern Ocean, high-latitude spring blooms), predictability is $<$1 yr and often $<$1 season (Park 2019; Krumhardt 2020; Fr\"olicher 2020).
+\item \textbf{Interior and slow variables are more predictable than surface biology.} Below 300 m, T/O2/pH potential predictability exceeds a decade; pH's forced trend makes it ``predictable'' at all leads (Koul 2026), while O2 and $\Omega$arag extremes lose skill after \textasciitilde{}2 yr.
+\item \textbf{Timescale table (rule of thumb, from the sources above):} days--10 d: full 3-D BGC state from operational systems, skill mostly inherited from chl assimilation; weeks--2 months: MHWs nearly everywhere, chl in ENSO-forced regions; 3--12 months: MHWs regionally, chl/NPP in tropics and nutrient-driven subtropics; 1--3 yr: NPP anomalies in nutrient-supplied regions, North Atlantic chl over two growing seasons; 5--10+ yr: North Atlantic/Southern Ocean T, O2, pH; surface NPP essentially unpredictable at these leads.
+\item \textbf{Signal-to-noise.} Forced trends emerge fastest in multivariate Rrs (20 yr, 40\% of ocean) and slowest in univariate chl ($>$30 yr; Cael 2023). CMIP6 cannot agree even on the sign of global NPP change.
+\item \textbf{Validation is the binding constraint.} Global in-situ NPP databases number a few thousand 14C points; Granite-Ocean fine-tuned on 103 PP and 188 chl points; independent-data tests can reverse DL vs classical rankings (Mehdipour 2026). Surface-chl assimilation alone cannot constrain the interior, hence the OMZ and nitracline biases in the Copernicus system.
+\end{enumerate}
+
+\medskip
+
+\begin{landscape}
+\notesection{6. Summary table}
+\begingroup\footnotesize\setlength{\tabcolsep}{2.6pt}\renewcommand{\arraystretch}{1.18}\raggedright
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.1434\linewidth}>{\raggedright\arraybackslash}p{0.1669\linewidth}>{\raggedright\arraybackslash}p{0.1304\linewidth}>{\raggedright\arraybackslash}p{0.1144\linewidth}>{\raggedright\arraybackslash}p{0.2238\linewidth}>{\raggedright\arraybackslash}p{0.1700\linewidth}@{}}
+\toprule
+\textbf{Target} & \textbf{Method / model class} & \textbf{Data} & \textbf{Horizon} & \textbf{Skill claim} & \textbf{Reference} \\
+\midrule\endfirsthead
+\toprule
+\textbf{Target} & \textbf{Method / model class} & \textbf{Data} & \textbf{Horizon} & \textbf{Skill claim} & \textbf{Reference} \\
+\midrule\endhead
+\bottomrule\endfoot
+Chl, NO3, O2, pH, NPP (3-D, global) & NEMO-PISCES 1/4$^\circ$ + chl assimilation (SAM2) & OC satellite chl; BGC-Argo for validation & 10 days, daily & chl r = 0.81, RMSD 0.59 log10; NO3 r = 0.98 (RMSD 2.8 $\mu$mol/kg); O2 r = 0.96 (RMSD 16.6) & Copernicus GLO-BGC-001-028 QUID \\
+Chlorophyll anomalies & Initialized ESM (CM2.1 + COBALT) & SeaWiFS/MODIS 1997--2017 & 1 season--24 months & Skilful $\ge$1 season in many regions; \textasciitilde{}12 mo tropical Pacific; \textasciitilde{}24 mo N. Atlantic (productive seasons) & Park et al. 2019, \emph{Science} \\
+Chl (LME means) & CNN & OC-CCI chl & 1--24 months & Significant annual skill in 13 LMEs; $\approx$ COBALT system in Med/Agulhas & Park, Park, Ham et al., EGUsphere 2025 \\
+NPP anomalies & CESM-DPLE potential predictability & Model & 1--3 yr & Beats persistence in nutrient-driven regions; low in subpolar SO & Krumhardt et al. 2020, \emph{GBC} \\
+NPP & Causal-dilated CNN (NPPCast) & CESM2 pretrain, satellite NPP fine-tune & 36 months & 30--56\% RMSE reduction vs U-Nets & Li et al. 2025, \emph{Remote Sens.} \\
+SST, pH, O2, NPP & GFDL-ESM2M perfect model & Model & \textasciitilde{}3 yr surface; $>$10 yr below 300 m & Regional $>$10 yr in N. Atlantic/SO & Fr\"olicher et al. 2020, \emph{BG} \\
+Bottom O2, pH, $\Omega$arag (NE US shelf) & MOM6-COBALT-NWA12 downscaling SPEAR & Model + obs & 1--10 yr & pH skilful all leads; O2/$\Omega$arag \textasciitilde{}2 yr & Koul et al. 2026 (preprint) \\
+MHWs (global) & 73-member NMME dynamical ensemble & OISST & 1--12 months & Significant nearly everywhere to \textasciitilde{}2 mo; duration r = 0.83 & Jacox et al. 2022, \emph{Nature} \\
+MHWs + $\Omega$arag extremes & CESM-SMYLE & Model + obs & up to 12 months & Skilful (SEDI) to \textasciitilde{}1 yr, best E. Pacific & Mogen et al. 2024, \emph{Nat. Geosci.} \\
+MHWs (Indian Ocean) & U-Net & SST reanalysis & 1--10 weeks & ACC $>$0.5 to week 5--6 (persistence: week 3); BSS $>$ ECMWF at short leads & \emph{Env. Data Sci.} 2026 \\
+MHWs (global) & Hybrid differentiable advection + neural DA (Ocean-E2E) & SST obs/reanalysis & 40--60 days & \textasciitilde{}10\% RMSE gain vs S2S; +15--17\% CSI extremes & Shu et al. 2025, arXiv \\
+Full BGC state (Black Sea) & 3-D U-Net emulator of NEMO-BAMHBI & Model output 1950--2014 & 16 days & +41\% chl, +59\% PO4 vs baseline; 1 s vs 1 h$\times$192 cores & Smith et al. 2026, \emph{Front. Mar. Sci.} \\
+52 ERSEM tracers (NW shelf, 1-D) & LSTM / physics-informed CNN emulator & Reanalysis & 10 d, seasonal, 22 yr & Beats ERSEM forecast skill by 50--60\% for phyto/zoo & Sk\'akala et al. 2026, arXiv \\
+Chl, PP retrieval & Ocean-colour FM (Granite-Ocean, ViT-MAE) & 512k Sentinel-3 patches; 188 chl / 103 PP labels & Nowcast & Beats scratch NN at 25\% labels (PP); SSIM 0.88 vs 0.82 & Dawson et al. 2025, arXiv 2509.21273 \\
+Interior O2 (0--2 km) & RF + FNN ensemble (GOBAI-O2) & Argo O2 + GLODAP & Monthly 2004--2022 (mapping) & Trend $-$1.19 $\pm$ 0.05 $\mu$mol kg-1 dec-1 & Sharp et al. 2023, \emph{ESSD} \\
+Nutrients/\allowbreak{}carbonate from T,S,O2 & Bayesian NN (CANYON-B) & GLODAP & Nowcast & NO3 RMSE 0.68 $\mu$M global; 12$\times$ worse in Peru upwelling & Bittig et al. 2018; Frontiers 2025 \\
+PFT gap-filling & DINEOF vs DINCAE & Atlantic PFTs & Reconstruction & DL wins CV; DINEOF wins vs in-situ & Mehdipour et al. 2026, \emph{GMD} \\
+\emph{Pseudo-\allowbreak{}nitzschia} HAB occurrence & Extra-\allowbreak{}Trees/\allowbreak{}XGBoost on lagged satellite predictors & CMEMS SST, chl, PFTs, in-situ 2013--23 & Daily nowcast/\allowbreak{}short-\allowbreak{}range & ROC-AUC 0.77 $\pm$ 0.06 (blocked CV) & Bnoussaad et al. 2025/26, arXiv \\
+Marine animal biomass & 9 MEMs $\times$ 2 ESMs (FishMIP) & CMIP6 & 2100 & $-$7\% (SSP1-2.6), $-$19\% (SSP5-8.5) & Tittensor et al. 2021, \emph{NCC} \\
+Global NPP, O2, pH & 13 CMIP6 ESMs & CMIP6 & 2080--2099 & NPP $-$3 $\pm$ 9\% (SSP5-8.5; sign uncertain); pH $-$0.44 & Kwiatkowski et al. 2020, \emph{BG} \\
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\medskip
+
+\notesection{7. Open problems --- and where a learned joint physics + colour + BGC representation could help}
+
+\begin{enumerate}
+\item \textbf{Transferring physical predictability to biology.} The literature is unambiguous that chl/NPP skill at leads $>$1 month comes from \emph{subsurface} nutrient and heat memory (re-emergence, thermocline depth, MLD), yet ML forecasting of chl is almost entirely trained on surface colour alone, and operational BGC systems assimilate only surface chl. A model with a shared latent state for the physical interior (T, S, MLD, currents) and surface colour could learn the MLD--light--nutrient coupling that Park (2019) and Krumhardt (2020) identify as the mechanism, and inherit the \textasciitilde{}2-month-to-multi-year physical predictability that MHW and decadal systems already demonstrate.
+\item \textbf{Interior constraint from the outside.} Copernicus's nitracline (30 m too shallow) and OMZ (+13 $\mu$mol kg-1) biases show what chl-only assimilation cannot fix. Hybrid ML-DA (Higgs 2026) learns multivariate covariances in 1-D; extending this to 3-D with BGC-Argo (556 floats and rising) as the sparse anchor is a natural fine-tuning target for a pretrained joint model.
+\item \textbf{Few-shot fine-tuning on O(100) labels} is already demonstrated for PP retrieval (Granite-Ocean). The same recipe could target the variables with the worst label budgets --- export flux, PFT composition, zooplankton --- provided the backbone is pretrained on physically informative inputs (SST, SSH, MLD, PAR, Rrs) rather than colour alone.
+\item \textbf{Emulation is at the 1-D/regional stage.} Sk\'akala (1-D shelf) and Smith (Black Sea) show large speed-ups and even skill gains over the parent model; the missing step is a 3-D global emulator that respects advection and conservation --- the M\'et\'eo-France NEMO-coupled PISCES emulator was announced then withdrawn, so this remains open as of Sep 2026.
+\item \textbf{Honest validation.} Independent in-situ tests reverse DL rankings (Mehdipour 2026); global NPP algorithms disagree by \textasciitilde{}40\%; BGC-Argo pH is only 48\% high-quality. Any joint model must be evaluated against held-out floats/cruises, not against the reanalysis it was trained on, and must report lead-dependent skill relative to persistence \emph{and} the dynamical system.
+\item \textbf{Sign of NPP change and export} remain unresolved in ESMs; ML will not settle this alone, but observation-driven emulators (Neural-BGC) and equation discovery (Wang 2026) point to using data to constrain process formulations rather than only to replace them.
+\item \textbf{Hyperspectral PACE + BGC-Argo + physics} is a genuinely new data regime (since 2024) that no pretrained backbone yet exploits jointly; the first PACE PFT deep-ensemble products appeared in 2026.
+\end{enumerate}
+
+\medskip
+

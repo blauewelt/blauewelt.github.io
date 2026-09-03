@@ -77,6 +77,9 @@ inventories, approach matrices, `[unverified]` flags, open-problem lists.
 
 Base: `https://blauewelt.github.io/r/29e2f30b8f469329097ebfb7/`
 
+    files.html                     browsable index of everything below — start here
+    README.md                      the same index, for anyone browsing the repo on github.com
+    HANDOVER.md                    this document
     index.html                     the web deck
     deck.pptx                      editable deck
     deck-fixed-layout.pptx         image-per-slide deck
@@ -85,7 +88,16 @@ Base: `https://blauewelt.github.io/r/29e2f30b8f469329097ebfb7/`
     notes.json                     speaker notes as data
     research-notes.pdf             the 89-page volume
     research-notes-latex.tar.gz    volume LaTeX sources
-    source-bundle.tar.gz           full rebuild bundle (deck + volume + research + verify)
+    source-bundle.tar.gz           full rebuild bundle, with a README of build commands
+    notes/                         the seven research notes + the running ledger, as loose markdown
+    verify/                        the seven fact-check agents' findings and summaries
+    src/deck/                      pptxgenjs sources and build scripts
+    src/volume/                    the LaTeX volume's converter, master file and chapters
+
+Everything is present twice on purpose: loose (browsable and greppable directly
+on github.com, and diffable across future revisions) and inside
+`source-bundle.tar.gz` (one download that rebuilds the lot). If you change a
+source file, change both.
 
 Repo `blauewelt/blauewelt.github.io`, branch `main`, path `r/<slug>/`. The slug is
 opaque by request — the link is unguessable but public to anyone holding it. Last

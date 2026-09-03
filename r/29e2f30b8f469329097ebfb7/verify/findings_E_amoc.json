@@ -1,0 +1,155 @@
+[
+  {
+    "slide": 31,
+    "where": "tile 1 caption: 'RAPID-MOCHA-WBTS 26.5°N mean and SD, Apr 2004–Jan 2023 (data v2024.1 to Mar 2024)'",
+    "claim": "The 17.0 ± 2.8 Sv mean/SD comes from RAPID data version v2024.1 (Apr 2004–Mar 2024).",
+    "verdict": "corrected",
+    "correction": "McCarthy et al. 2025 use v2023.1 (Moat et al. 2024; Data Availability: 'from 2004 to 2023 (v2023.1)'), and the 17.0 Sv / 2.8 Sv statistic is explicitly 'from April 2004 to January 2023'. v2024.1 (Apr 2004–Mar 2024, BODC DOI 10.5285/3f24651e-..., published 22 Sep 2025) and v2024.1a exist but are not the data behind the quoted numbers. Either drop the parenthesis or say 'v2023.1; v2024.1 (to Mar 2024) released Sep 2025'.",
+    "source": "https://nora.nerc.ac.uk/id/eprint/539195/ (McCarthy et al. 2025 GRL PDF); https://nora.nerc.ac.uk/id/eprint/541325/ (v2024.1 record); https://rapid.ac.uk/data/data-download",
+    "severity": "medium"
+  },
+  {
+    "slide": 31,
+    "where": "tile 2 caption: '\"just\" significant at 95 %'",
+    "claim": "McCarthy et al. describe the −1.0 Sv/decade trend as 'just' significant.",
+    "verdict": "nuance",
+    "correction": "The paper says the trend 'is significant at the 95% level' and then asks 'But is this decline significant?' about climatic significance; the word 'just' does not appear (nor 'marginally'/'barely'). 'Only marginally significant' is Volkov et al. 2024's phrase for the corrected 2004–22 trend. Remove the quotation marks around 'just' or attribute 'marginally significant' to Volkov.",
+    "source": "https://nora.nerc.ac.uk/id/eprint/539195/; https://eartharxiv.org/repository/object/7461/download/15407/; https://www.nature.com/articles/s41467-024-51879-5",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "tile 4: '~2040 when RAPID's signal-to-noise ratio exceeds 2 at the current rate'",
+    "claim": "S/N > 2 around 2040.",
+    "verdict": "nuance",
+    "correction": "Abstract: S/N>2 ('unfamiliar') and >3 ('unknown') not 'until the 2040s and 2060s, respectively'. Table 1: 2042 [S/N>2] and 2061 [S/N>3] for the AMOC with Ekman removed; for the full AMOC (Ekman included) it is 2052 [2047–2058] and 2076 [2068–2084]. '~2040' is fine if the Ekman-removed series is meant; say 'early 2040s (2052 for the raw AMOC)'.",
+    "source": "https://nora.nerc.ac.uk/id/eprint/539195/",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "tile 4: 'a 5 Sv/decade collapse would be detectable in 10–15 yr'",
+    "claim": "McCarthy et al. state a 5 Sv/decade decline would reach unfamiliar/unknown levels in ~10/15 years.",
+    "verdict": "nuance",
+    "correction": "The EarthArXiv preprint says 'an approximate 5 Sv/decade AMOC decline (Ditlevsen and Ditlevsen 2023)'; the published GRL text as extracted reads '5 Sv/year weakening trajectory ... unfamiliar (unknown) values of AMOC would emerge in around 10 (15) years' (almost certainly a units typo, since 5 Sv/yr for 10 yr exceeds the whole AMOC). The slide's 5 Sv/decade is the physically consistent reading; be aware the printed paper says 'Sv/year'.",
+    "source": "https://eartharxiv.org/repository/object/7461/download/15407/; https://nora.nerc.ac.uk/id/eprint/539195/",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "table row 'Mooring arrays': 'SAMBA/AXMOC 34.5°S 17.0 ± 1.6 Sv, southward freshwater transport −0.02 Sv (Pita 2024)'",
+    "claim": "The overturning freshwater transport (F_ov) at 34.5°S is −0.02 Sv.",
+    "verdict": "corrected",
+    "correction": "Pita et al. 2024: −0.02 ± 0.01 Sv (SD 0.09) is the TOTAL meridional freshwater transport (FWT). The overturning component F_ov is −0.15 Sv (SD 0.08) and the horizontal/gyre component +0.13 Sv (SD 0.06); it is the −0.15 Sv F_ov that 'suggests that the AMOC is unstable'. If the row is meant to support the bistability argument, quote F_ov = −0.15 Sv, not −0.02 Sv. (The research note 05_amoc.md §1.4 carries the same error.)",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1474133/full",
+    "severity": "medium"
+  },
+  {
+    "slide": 32,
+    "where": "'Where the two camps actually disagree' → 'Model freshwater bias: SAMBA observes southward F_ovS (bistable regime)'",
+    "claim": "SAMBA moorings observe a southward (negative) F_ovS.",
+    "verdict": "nuance",
+    "correction": "The Pita et al. 2024 estimate (F_ov = −0.15 ± 0.08 Sv, 2005–2023) comes from the AXMOC Argo/XBT/CTD + altimetry product, not from the SAMBA moorings themselves (moorings only 2009–10, 2013–17). Say 'observations at 34.5°S (AXMOC, Pita 2024)' or 'SAMBA-region observations'. Substance (negative F_ov, opposite sign to most CMIP models, which Pita note 'categorize the AMOC as stable') is confirmed.",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2024.1474133/full",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "table row 'Heat-flux fingerprint', Limitation column: 'Uncertainty > ±1 Sv'",
+    "claim": "Terhaar et al.'s heat-flux reconstruction has uncertainty of more than ±1 Sv.",
+    "verdict": "nuance",
+    "correction": "Paper states the reconstructed AMOC anomalies have uncertainties of '±2 Sv; 2-σ range', plus a possible ~1 Sv low bias in recent decades from anthropogenic heat-flux anomalies. The '>±2 Sv' figure in the paper refers to the SST-index method. '> ±1 Sv' is not false but understates; '±2 Sv (2σ)' is the paper's number. Reconstructed 1963–2017 trend: +0.022 ± 0.005 (ERA5) / +0.022 ± 0.003 (JRA-55) Sv/decade.",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11736101/; https://www.nature.com/articles/s41467-024-55297-5",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "table row 'SST / proxy fingerprints', Limitation column: 'Rahmstorf & Caesar 2026 Bayesian \"opinion\" (~2 ± 1 Sv) rejected by EGUsphere referees'",
+    "claim": "The opinion piece was rejected by EGUsphere referees.",
+    "verdict": "nuance",
+    "correction": "Preprint egusphere-2026-2110 (received 13 Apr, discussion opened 21 Apr 2026; submitted to Ocean Science, hosted on EGUsphere). Two referees were strongly negative (selective/biased content; quantitative Bayesian argument without analysis, unsupported independence assumptions); the handling editor (S. Groeskamp) discouraged resubmission to Ocean Science. Status shown: 'Final response (author comments only)'. So: effectively rejected by the editor after referee reports, not 'by referees'. The ~2 ± 1 Sv since mid-20th century figure is confirmed.",
+    "source": "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-2110/",
+    "severity": "low"
+  },
+  {
+    "slide": 32,
+    "where": "'Statistical early warning' box: 'Ditlevsen & Ditlevsen (Nat. Commun. 2023): ... collapse best estimate 2057, 95 % range 2025–2095'",
+    "claim": "The paper gives a best estimate of 2057 with a 95% range of 2025–2095.",
+    "verdict": "corrected",
+    "correction": "In the published paper the moment-based estimator gives 2057, but the bootstrapped/MLE analysis gives t_c = 2065 with a 95% confidence interval of 2037–2109 ('We predict with high confidence the tipping to happen as soon as mid-century (2037–2109 is a 95% confidence range)'). The '2025–2095' range comes from the University of Copenhagen press release and the arXiv preprint, not the Nature Communications text; Morr, Boers et al. (arXiv 2604.20341, 2026) also note the interval was revised from 2025–2095 to 2037–2109. Suggested: 'best estimate 2057–2065, 95 % CI 2037–2109 (press release: 2025–2095)'.",
+    "source": "https://www.nature.com/articles/s41467-023-39810-w; https://science.ku.dk/english/press/news/2023/gloomy-climate-calculation-scientists-predict-a-collapse-of-the-atlantic-ocean-current-to-happen-mid-century/; https://arxiv.org/html/2604.20341",
+    "severity": "medium"
+  },
+  {
+    "slide": 32,
+    "where": "'Statistical early warning' box: 'Ben-Yami et al. ... 2037–2085 (HadISST) but 2131–2915 (HadCRUT5) and 3047–4781 (ERSSTv5)'",
+    "claim": "Exact year ranges per dataset.",
+    "verdict": "nuance",
+    "correction": "Checked against the arXiv version (Table S2): HadISST 2037–2053 (SPG−2×GMT), 2064–2084 (SPG−1×GMT), 2085–2123 (dipole); HadCRUT5 2131–2168, 2314, 2914–2915; ERSSTv5 3047, 4780, 3285. So HadISST spans 2037–2123 if the dipole fingerprint is included (2037–2084 for the two SPG fingerprints); ERSSTv5 upper bound is 4780 (arXiv). Main text: 'tipping times ranging from the 2000s for HadISST to the 3000s for ERSSTv5' and fingerprint choice alone shifts HadISST estimates by ~70 yr. Ranges on the slide are approximately right; could not access the Science Advances final text (403) to confirm '2085'/'4781'.",
+    "source": "https://arxiv.org/pdf/2309.08521",
+    "severity": "low"
+  },
+  {
+    "slide": 32,
+    "where": "header line: 'CMIP6 weakening ~24 % (low) to ~39 % (high emissions)' attributed to IPCC AR6",
+    "claim": "AR6 gives 24% (SSP1-2.6) and 39% (SSP5-8.5) AMOC decline by 2100.",
+    "verdict": "unverified",
+    "correction": "Confirmed only via Carbon Brief's AMOC explainer, which attributes '24% (4–46%)' and '39% (17–55%)' to the IPCC projections. AR6 WGI Ch. 9 Executive Summary contains no percentages (it states 'low confidence in quantitative projections'); Section 9.2.3.1, where these numbers should sit, could not be retrieved in this check. Treat as very likely correct but cite 'AR6 Ch. 9 §9.2.3.1 / Weijer et al. 2020' rather than the Executive Summary.",
+    "source": "https://interactive.carbonbrief.org/amoc-explainer/index.html; https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/",
+    "severity": "low"
+  },
+  {
+    "slide": 32,
+    "where": "'Statistical early warning' box: 'Hansen et al. 2025 ... mainstream reactions place imminent shutdown outside the plausible range'",
+    "claim": "Mainstream community reactions reject Hansen's 20–30-year shutdown timeline.",
+    "verdict": "unverified",
+    "correction": "Hansen et al. 2025 (Environment: Sci. Pol. Sustain. Devel. 67(1):6–44) does say shutdown 'is likely within the next 20–30 years' and calls it the 'point of no return' on ice-melt/freshwater grounds — confirmed. The characterisation of 'mainstream reactions' is an editorial synthesis (research note flags it [unverified]); no peer-reviewed rebuttal was located. Keep but phrase as the deck author's assessment, or cite specific reactions (e.g. EPOC public note, SMC).",
+    "source": "https://www.giss.nasa.gov/pubs/abs/ha05220r.html",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "Sources line: 'RAPID README Jan 2026'",
+    "claim": "The RAPID README is dated January 2026.",
+    "verdict": "unverified",
+    "correction": "The README at rapid.ac.uk/sites/default/files/rapid_data/README.pdf as fetched is dated 18 September 2024 and describes v2023.1 (Apr 2004–Feb 2023), although it does contain the eastern-mooring removal (Feb 2022, climatology 2004–2022) and geomagnetic-correction statements used on the slide. A 29 Jan 2026 README could not be confirmed (possible cache). Cite 'RAPID README (v2023.1/v2024.1a), rapid.ac.uk' without a date unless re-checked.",
+    "source": "https://rapid.ac.uk/sites/default/files/rapid_data/README.pdf; https://rapid.ac.uk/data/data-download",
+    "severity": "low"
+  },
+  {
+    "slide": 33,
+    "where": "table row 'DL reconstruction since 1900 (Michel et al., ERL 2025)': 'Better agreement with RAPID than proxy indices'",
+    "claim": "Michel et al. show better agreement with RAPID than proxy indices do.",
+    "verdict": "nuance",
+    "correction": "Abstract confirms: reconstructions from 1900, 20–60°N, trained on climate models, 'agreement with ... direct measurements at 26.5°N' and that findings 'contribute to a larger confidence in 21st century AMOC decline projections' (title: '... confirm twenty-first century decline'). An explicit comparison showing better RAPID agreement than proxy indices was not found in the abstract; the abstract only says existing proxy indices 'have been criticised'. Soften to 'agrees with RAPID; proxy indices criticised'.",
+    "source": "https://ora.ox.ac.uk/objects/uuid:264498a7-dbef-45c4-b5da-a4871fd3e0bd",
+    "severity": "low"
+  },
+  {
+    "slide": 33,
+    "where": "table row 'ML tipping precursors', Horizon column: 'tens of model years'",
+    "claim": "ML tipping classifiers give warning tens of model years ahead.",
+    "verdict": "unverified",
+    "correction": "Huang et al. 2024 report 60–95% accuracy between 100 and 10 'time steps' before tipping (up to 290/130/1000 steps in idealised systems), not calendar years; Zhang et al. 2025 and Nathaniel et al. 2026 abstracts give no year-based lead. Also note Huang et al. do not apply their CNN to the AMOC (only mention it as at risk). Suggest 'model time steps (not calibrated to years)'.",
+    "source": "https://www.nature.com/articles/s42256-024-00937-0; https://www.arxiv.org/abs/2509.06450; https://arxiv.org/abs/2608.14716",
+    "severity": "low"
+  },
+  {
+    "slide": 31,
+    "where": "table row 'Reanalyses': 'Disagree on multidecadal trends'; speaker note 'Ocean state estimates that disagree with each other on multidecadal AMOC trends'",
+    "claim": "Reanalyses disagree on multidecadal AMOC trends.",
+    "verdict": "unverified",
+    "correction": "Not checked against a primary quantitative comparison. Jackson et al. 2022 (Nat. Rev. Earth Environ.) abstract only says large interannual/decadal variability 'complicates the detection of ongoing long-term trends'. Plausible and widely stated, but cite Jackson et al. 2022 explicitly if kept.",
+    "source": "https://www.nature.com/articles/s43017-022-00263-2",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "60",
+    "source": "",
+    "severity": "low"
+  }
+]

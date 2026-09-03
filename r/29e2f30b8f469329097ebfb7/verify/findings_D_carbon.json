@@ -1,0 +1,155 @@
+[
+  {
+    "slide": 27,
+    "where": "speaker notes, TERMS: Atmospheric O2 (APO) method",
+    "claim": "When the ocean takes up CO2 it also releases/absorbs oxygen; precise air measurements of O2/N2 give an independent estimate of the sink.",
+    "verdict": "corrected",
+    "correction": "Mechanism is backwards. The O2-based method works because ocean uptake of anthropogenic CO2 is NOT coupled to O2 exchange, whereas fossil-fuel burning and land uptake have fixed O2:CO2 exchange ratios. GCB2025 Sect. 2.8: estimation is possible 'due to the coupling of O2 and CO2 with distinct exchange ratios for fossil fuel emissions and land uptake, and uncoupled O2 and CO2 ocean exchange'. Suggested wording: 'Burning fossil fuels and plant growth consume/produce O2 in fixed ratios to CO2, but ocean CO2 uptake does not; so the measured atmospheric O2/N2 decline lets the land and ocean sinks be separated.'",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (GCB2025 Sect. 2.8, 'Atmospheric oxygen based estimate')",
+    "severity": "medium"
+  },
+  {
+    "slide": 26,
+    "where": "slide subtitle; repeated in slide 28 speaker notes ('All nine GCB products are machine-learning fits to SOCAT')",
+    "claim": "Every reference surface-flux product is already a machine-learning fit to SOCAT.",
+    "verdict": "nuance",
+    "correction": "All nine GCB2025 fCO2-products are statistical fits to SOCAT, but not all are machine learning in the usual sense: JMA-MLR is a multiple linear regression (Iida et al. 2021) and Jena-MLS is a mixed-layer-scheme fit (Rödenbeck et al. 2022). Safer wording: 'statistical or machine-learning fits to SOCAT (seven of nine are neural-network/ML methods)'.",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (GCB2025 Table 4); https://doi.org/10.1007/s10872-020-00571-5",
+    "severity": "medium"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'GOBM ensemble (10 models)', model list",
+    "claim": "CESM/MARBL",
+    "verdict": "corrected",
+    "correction": "The GCB2025 CESM contribution is CESM-ETHZ, referenced to Doney et al. (2009), i.e. the BEC biogeochemistry, not MARBL. Write 'CESM-ETHZ (BEC)' or simply 'CESM'. Full GCB2025 GOBM list: NEMO-PlankTOM12, NEMO4.2-PISCES, MICOM-HAMOCC, MPIOM-HAMOCC6, NEMO3.6-PISCESv2-gas, FESOM2.1-REcoM3, MOM6-COBALTv3, CESM-ETHZ, MRI-ESM2-4, ACCESS.",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (GCB2025 Table 4)",
+    "severity": "low"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'CMEMS-LSCE-FFNNv2'",
+    "claim": "100-member FFNN ensemble, open + coastal, per-pixel sigma; 0.25°, monthly; Chau 2022",
+    "verdict": "corrected",
+    "correction": "Chau et al. (2022, Biogeosciences 19:1087) describes a 100-member FFNN ensemble at 1° x 1° (1985-2019), and it is the reference GCB2025 cites for CMEMS-LSCE-FFNNv2. The 0.25° monthly reconstruction is Chau, Chevallier & Gehlen (2024, ESSD 16:121). Either change the resolution to 1° or cite Chau 2024 for 0.25°.",
+    "source": "https://bg.copernicus.org/articles/19/1087/2022/ ; https://essd.copernicus.org/articles/16/121/2024/",
+    "severity": "low"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'fCO2-Residual · Jena-MLS · NIES-ML3 · JMA-MLR · UExP-FNN-U'",
+    "claim": "fCO2-Residual (Bennington 2022) listed as a separate product alongside the GCB products; notes say 'All nine GCB products'.",
+    "verdict": "nuance",
+    "correction": "In GCB2025 Table 4 the Bennington et al. (2022) 'pCO2-Residual' method is part of the LDEO-HPD product entry ('Gloege et al. (2022) and Bennington et al. (2022)'), not a tenth GCB product. The table lists ten named surface products plus SJTU-AViT, while the notes say nine. fCO2-Residual is a standalone product in Müller et al. 2025, so it may stay, but label it as such (and note Bennington's paper names it pCO2-Residual).",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (Table 4); https://doi.org/10.1029/2021MS002960",
+    "severity": "low"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'OceanSODA-ETHZ v2', Reference column",
+    "claim": "Gregor & Gruber 2021",
+    "verdict": "nuance",
+    "correction": "Gregor & Gruber (2021, ESSD 13:777) is OceanSODA-ETHZ v1 (1985-2018). GCB2025 Table 4 references OceanSODA-ETHZv2 to Gregor et al. (2024). Cite 'Gregor & Gruber 2021; Gregor et al. 2024'.",
+    "source": "https://doi.org/10.5194/essd-13-777-2021 ; https://essd.copernicus.org/articles/18/3211/2026/ (Table 4)",
+    "severity": "low"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'SJTU-AViT (first ViT product)'",
+    "claim": "first ViT product",
+    "verdict": "unverified",
+    "correction": "Zhang et al. (2025, ESSD 17:6071) do not claim to be the first vision-transformer pCO2 product; they describe 'a new Transformer-based deep learning framework'. All other specs (10 blocks, 16 heads, ~115 M parameters, SST/SSS/Chl/MLD/xCO2 plus sensitivity derivatives, 1° monthly 1982-2023, RMSE 18.30 µatm, R² 0.82) are confirmed. Drop 'first' or soften to 'a ViT product'.",
+    "source": "https://essd.copernicus.org/articles/17/6071/2025/",
+    "severity": "low"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'MOBO-DIC · CANYON-B · GOBAI', Inputs column and sources line ('OneArgo status Jun 2025')",
+    "claim": "BGC-Argo (556 active floats, Jun 2025)",
+    "verdict": "nuance",
+    "correction": "Number confirmed, but the source is the OneArgo perspective paper (Frontiers in Marine Science, published 2 Jun 2025): 'Among the 4,152 active floats, 556 floats (56% of the BGC Argo target) are equipped with two or more BGC sensors'. The count is 'floats with >=2 BGC sensors' as of that paper, not an official OneArgo status page; the BGC-Argo program page gives no live count.",
+    "source": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2025.1593904/full",
+    "severity": "low"
+  },
+  {
+    "slide": 28,
+    "where": "table row 'eMLR(C*) interior inversion', Inputs column",
+    "claim": "GLODAPv2.2023: 1 108 cruises, >1.4 M samples, 1972-2021 (as the input to Gruber 2019 / Müller 2023)",
+    "verdict": "nuance",
+    "correction": "GLODAPv2.2023 numbers are correct (Lauvset et al. 2024), but Gruber et al. (2019) and Müller et al. (2023) used earlier GLODAPv2 releases; v2.2023 post-dates both. Present the GLODAP count as the current archive, not as the input of those two studies.",
+    "source": "https://essd.copernicus.org/articles/16/2047/2024/",
+    "severity": "low"
+  },
+  {
+    "slide": 27,
+    "where": "slide title and speaker notes KEY POINT",
+    "claim": "'stagnant since 2016' / 'the sink has been flat since 2016'",
+    "verdict": "nuance",
+    "correction": "The GCB2025 executive summary does say 'The ocean sink has been stagnant since 2016, largely in response to climate variability'. The results text is more specific: 'a phase of stagnation 2016-2022', followed by a rebound in 2023 and a further +0.1 GtC increase in 2024 (3.4 GtC). Quoting is fine; the notes' 'flat since 2016' slightly overstates it.",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (Executive summary; Sect. 3.6.2-3.6.3)",
+    "severity": "low"
+  },
+  {
+    "slide": 27,
+    "where": "slide text 'adds +0.18 GtC/yr skin-temperature correction to products'; notes 'Skin-temperature correction'",
+    "claim": "+0.18 GtC/yr skin-temperature correction",
+    "verdict": "nuance",
+    "correction": "GCB2025 adds 0.18 GtC/yr 'multiplied by 7/9 as two products already include a temperature correction' (i.e. ~0.14 GtC/yr to the product mean) 'to account for the warm layer and cool skin effect', based on Ford et al. (2024). Net effect of both adjustments on S_OCEAN 2015-2024 is +0.2 GtC/yr. Consider 'warm-layer/cool-skin correction (+0.18 x 7/9)'.",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (Sect. 2.5.1)",
+    "severity": "low"
+  },
+  {
+    "slide": 27,
+    "where": "slide text 'SOCAT v2026: >50 M observations, but coverage back to mid-2000s levels'",
+    "claim": "coverage back to mid-2000s levels attributed alongside SOCAT v2026",
+    "verdict": "nuance",
+    "correction": "'>50 M observations, 1957-2025, 432 new datasets, 16 Jun 2026' is confirmed (IPSL/SOCAT). The 'down to that of the mid-2000s' statement is GCB2025's assessment of SOCAT v2025 coverage (Sect. 3.6.2, Fig. 10b); the SOCAT v2026 release only refers to 'the continued decline in observation coverage'.",
+    "source": "https://www.ipsl.fr/en/article/the-2026-version-of-the-international-socat-ocean-co2-database/ ; https://socat.info/index.php/2026/06/16/socat-v2026-released/ ; GCB2025 Sect. 3.6.2",
+    "severity": "low"
+  },
+  {
+    "slide": 27,
+    "where": "speaker notes KEY POINT",
+    "claim": "The ocean absorbed 3.4 billion tonnes of carbon in 2024 - about a quarter of emissions",
+    "verdict": "nuance",
+    "correction": "3.4 GtC against total 2024 emissions of 11.5 ± 0.9 GtC (GCB2025 Table 7) is ~30 %; GCB2025 states 29 % for 2015-2024 and 27 % since 1850. 'About a quarter' is loose; 'nearly 30 %' or 'about three-tenths' matches the source.",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (Executive summary; Table 7)",
+    "severity": "low"
+  },
+  {
+    "slide": 27,
+    "where": "speaker notes TERMS: Global Carbon Budget",
+    "claim": "Published each November by ~100 scientists",
+    "verdict": "nuance",
+    "correction": "GCB2025 lists roughly 135 authors (preprint 13 Nov 2025, final ESSD 13 May 2026). '~100' understates; say '>100' or '~130'.",
+    "source": "https://essd.copernicus.org/articles/18/3211/2026/ (author list)",
+    "severity": "low"
+  },
+  {
+    "slide": 29,
+    "where": "speaker notes KEY POINT and POINTS",
+    "claim": "By 2100 the ocean sink either dwindles to a fifth of today's (low emissions) or nearly doubles (high emissions)",
+    "verdict": "nuance",
+    "correction": "AR6 values (0.6 ± 0.2 and 5.4 ± 0.4 GtC/yr) are confirmed. Relative to GCB2025's present sink (3.2-3.4 GtC/yr), 5.4 is ~1.6-1.7x, not 'nearly double'; relative to the CMIP6 ESMs' own present-day sink (2.5 GtC/yr, GCB2025 Table 6) it is ~2.2x. Say 'rises by more than half' or specify the baseline.",
+    "source": "https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter05.pdf (Sect. 5.4.5.3); GCB2025 Table 6",
+    "severity": "low"
+  },
+  {
+    "slide": 29,
+    "where": "slide title, ML emulators row, and speaker notes KEY POINT",
+    "claim": "No verified ML projection of the 2100 ocean sink by scenario exists; there is no machine-learning projection of it at all",
+    "verdict": "unverified",
+    "correction": "A negative claim cannot be confirmed from a primary source. Searches found ML used to analyse ESM projections (e.g. Couespel et al. 2024, Commun. Earth Environ., kernel ridge regression on CMIP6 SSP1-2.6/SSP5-8.5 output) and O2EMU (2026) for oxygen, but no standalone ML projection of the ocean carbon sink to 2100. Phrase as 'we found no ...' rather than 'none exists'.",
+    "source": "https://www.nature.com/articles/s43247-024-01257-2 ; https://doi.org/10.1088/1748-9326/ae6fd3",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "88",
+    "source": "",
+    "severity": "low"
+  }
+]

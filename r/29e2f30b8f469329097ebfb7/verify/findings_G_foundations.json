@@ -1,0 +1,191 @@
+[
+  {
+    "slide": 39,
+    "where": "ESFM row, Licence column",
+    "claim": "ESFM licence: CC BY-NC-SA 4.0",
+    "verdict": "corrected",
+    "correction": "CC BY-NC-SA 4.0 is the licence of the arXiv paper text, not of the model. The code repository (github.com/swiss-ai/ESFM) is MIT and the Hugging Face checkpoints (huggingface.co/ESFM, e.g. ESFM_s_wm_pre) carry an MIT licence tag. Correct statement: 'MIT code + HF weights'.",
+    "source": "https://github.com/swiss-ai/ESFM ; https://huggingface.co/ESFM/ESFM_s_wm_pre ; https://arxiv.org/abs/2605.00850",
+    "severity": "medium"
+  },
+  {
+    "slide": 39,
+    "where": "ESFM row, Corpus column; speaker note 'ESFM ... ERA5 + CMIP6 + MODIS + stations with NaN tokens'",
+    "claim": "Corpus: ERA5, CMIP6 (8 models), MODIS (sparse gridded), stations (ECMWF-11k, Weather-5K)",
+    "verdict": "nuance",
+    "correction": "Pre-training uses eight CMIP6 models (0.7-1.9 deg) followed by ERA5. MODIS sparse data and the ECMWF-11k / Weather-5K station sets are used in Section 5 fine-tuning/evaluation experiments ('ESFM performance with partially missing and sparse data'), not in the pre-training corpus. Either label the column 'training data (pretrain + fine-tune)' or move MODIS/stations to Downstream.",
+    "source": "https://arxiv.org/html/2605.00850v1",
+    "severity": "medium"
+  },
+  {
+    "slide": 39,
+    "where": "ESFM row, Model column",
+    "claim": "ESFM (ETH/CSCS/EPFL \"swiss-ai\")",
+    "verdict": "nuance",
+    "correction": "Author affiliations are ETH Zurich (ETH AI Center, CAMLab, IGP, IAC, SPCL), MeteoSwiss, University of Cambridge and the Swiss Data Science Center (ETH Zurich & EPFL). CSCS is not an author affiliation; it appears only in the GitHub acknowledgement as the compute provider (Alps) under the Swiss AI Initiative. 'ETH/MeteoSwiss/SDSC, Swiss AI Initiative' would be accurate.",
+    "source": "https://arxiv.org/html/2605.00850v1 ; https://github.com/swiss-ai/ESFM",
+    "severity": "low"
+  },
+  {
+    "slide": 39,
+    "where": "WorldTensor row, Tokenisation/architecture column",
+    "claim": "757 units from ~100 sources",
+    "verdict": "corrected",
+    "correction": "The paper never states a source count; it says 'hundreds of ... variables' and Table 1 / Data Records name roughly 36 source products across 14 domains (ERA5, CAMS EAC4, EDGAR, LUH3, MODIS products, GRACE/GRACE-FO, GLDAS, ESA CCI, WGMS, GPWv4, IBTrACS, etc.). Drop '~100 sources' or say 'from a few dozen source products across 14 domains'. (757 = 658 temporal variable families + 99 static layers; speaker note says '757 variables'.)",
+    "source": "https://arxiv.org/html/2607.03298v1",
+    "severity": "medium"
+  },
+  {
+    "slide": 39,
+    "where": "ORBIT row, Corpus column",
+    "claim": "~100 yr reanalysis + model data",
+    "verdict": "nuance",
+    "correction": "ORBIT pre-trains on ten CMIP6 model outputs spanning 65-100 years (>1.2 M 6-hourly samples) and fine-tunes on ERA5 1.40625 deg 1979-2020. ORNL press wording ('about a hundred years' worth of data') refers to the CMIP6 simulations, not reanalysis. ORBIT-2 pre-trains on ERA5 1980-2020 plus PRISM/Daymet.",
+    "source": "https://arxiv.org/html/2404.14712 ; https://arxiv.org/html/2505.04802",
+    "severity": "low"
+  },
+  {
+    "slide": 39,
+    "where": "ORBIT row, Licence column",
+    "claim": "Code open",
+    "verdict": "nuance",
+    "correction": "ORBIT-2 code is public under MIT (github.com/XiaoWang-Github/ORBIT-2) with 9.5 M and 126 M fine-tuned checkpoints on Hugging Face; the 10 B ORBIT-2 and 113 B ORBIT weights are not released, and the original ORBIT paper only says models 'will be released on GitHub'. Say 'ORBIT-2 code MIT; large weights not released'.",
+    "source": "https://github.com/XiaoWang-Github/ORBIT-2 ; https://arxiv.org/html/2404.14712",
+    "severity": "low"
+  },
+  {
+    "slide": 39,
+    "where": "Speaker notes, TERMS: '113 B params / 65 536 GPUs — ORBIT's scale'",
+    "claim": "113 billion parameters trained on the Frontier supercomputer (paired with 65 536 GPUs)",
+    "verdict": "corrected",
+    "correction": "The two numbers belong to different models: ORBIT (113 B) ran on 49,152 AMD GPUs (6,144 Frontier nodes, 1.6 EF); ORBIT-2 (10 B) scaled to 65,536 GPUs (4.1 EF). The slide table has this right; the term definition conflates them.",
+    "source": "https://arxiv.org/abs/2404.14712 ; https://arxiv.org/abs/2505.04802 ; https://www.ornl.gov/news/fine-tuning-forecasts-orbit-brings-long-range-weather-prediction-within-reach",
+    "severity": "low"
+  },
+  {
+    "slide": 39,
+    "where": "Speaker notes, TERMS: 'Embedding field (AlphaEarth) — every 10 m land pixel'",
+    "claim": "A precomputed 64-number description of every 10 m land pixel per year",
+    "verdict": "nuance",
+    "correction": "Correct on 64-D, 10 m, annual (2017-2024, CC-BY 4.0 on Earth Engine). Coverage is terrestrial land plus shallow/coastal waters, not strictly land pixels. Also note TESSERA (slide 47) embeddings are 128-D, 10 m, CC0, currently 2024 only.",
+    "source": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL ; https://github.com/ucam-eo/tessera",
+    "severity": "low"
+  },
+  {
+    "slide": 40,
+    "where": "Destination Earth, Phase 3 box; speaker notes",
+    "claim": "Climate DT (GMD Apr 2026, 135 authors)",
+    "verdict": "corrected",
+    "correction": "The GMD BibTeX export (Doblas-Reyes et al., GMD 19, 2821-2848, published 14 Apr 2026) lists 118 authors. All other details (ICON 5 km; IFS-NEMO 4.5 km / 1/12 deg; IFS-FESOM 4.5 km / ~5 km ocean; 1990-2014 hist, 2015-2040 SSP3-7.0, storylines; ~100 GB per simulated day at H1024; >35 TB per wall-clock day; hourly atm, daily ocean) confirmed.",
+    "source": "https://gmd.copernicus.org/articles/19/2821/2026/gmd-19-2821-2026.bib ; https://gmd.copernicus.org/articles/19/2821/2026/",
+    "severity": "low"
+  },
+  {
+    "slide": 40,
+    "where": "Earth-2 / ECMWF box ('ORAS6 released Jun 2026 explicitly to train ML models'); speaker note POINT 'ORAS6 was released explicitly for training ML models'; slide 41 ORAS6 note '\"for training ML models\"'",
+    "claim": "ORAS6 released explicitly to train ML models (quoted phrase)",
+    "verdict": "nuance",
+    "correction": "The 8 Jun 2026 ECMWF news says ORAS6 'has been used to help train ECMWF data-driven models, supporting efforts to extend machine-learning systems to more components of the Earth system' and provides initial conditions for ERA6. It does not say it was released for that purpose, and the quoted phrase 'for training ML models' does not appear. Rephrase as 'already used to train ECMWF data-driven models' and remove the quotation marks.",
+    "source": "https://www.ecmwf.int/en/about/media-centre/news/2026/new-oras6-ocean-reanalysis",
+    "severity": "medium"
+  },
+  {
+    "slide": 40,
+    "where": "cBottle row (licence, as requested in the check list)",
+    "claim": "cBottle on NGC (no licence stated on slide)",
+    "verdict": "nuance",
+    "correction": "If a licence is added: code is Apache-2.0 (github.com/NVlabs/cBottle); the Hugging Face card shows an apache-2.0 tag but states use is governed by the NVIDIA Software and Model Evaluation License and the repo says 'for research and development only'. Compression claim confirmed: '3000x compression ratio per sample over the raw data (256x per channel for 12 channels)'.",
+    "source": "https://github.com/NVlabs/cBottle ; https://huggingface.co/nvidia/cbottle ; https://arxiv.org/html/2505.06474v1",
+    "severity": "low"
+  },
+  {
+    "slide": 41,
+    "where": "SOCAT v2026 · GLODAPv2.2023 row, Resolution/period column",
+    "claim": ">50 M obs 1957–2025",
+    "verdict": "corrected",
+    "correction": "SOCAT v2026 (released 16 Jun 2026, data submitted by 16 Jan 2026) 'has 44 million observations from 1957 to 2025'. Replace '>50 M' with '44 M'. GLODAPv2.2023 (1108 cruises, >1.4 M water samples, 1972-2021) confirmed.",
+    "source": "https://socat.info/ ; https://essd.copernicus.org/articles/16/2047/2024/",
+    "severity": "medium"
+  },
+  {
+    "slide": 41,
+    "where": "ORAS5 → ORAS6 row, period column",
+    "claim": "1993– (1950– by Aug 2026)",
+    "verdict": "unverified",
+    "correction": "ECMWF's 8 Jun 2026 news says the early stream from 1950 is 'expected by August 2026'; no source confirms delivery as of 1 Sep 2026. Say 'back to 1950 expected Aug 2026'. (ORAS6 0.25 deg, 75 levels, 11 members, hourly ERA5 forcing confirmed.)",
+    "source": "https://www.ecmwf.int/en/about/media-centre/news/2026/new-oras6-ocean-reanalysis ; https://www.ecmwf.int/en/newsletter/180/earth-system-science/ecmwfs-next-ensemble-reanalysis-system-ocean-and-sea-ice",
+    "severity": "low"
+  },
+  {
+    "slide": 41,
+    "where": "ERA5 → ERA6 row, Resolution column",
+    "claim": "0.25° / hourly (applied to ERA5 → ERA6 jointly)",
+    "verdict": "nuance",
+    "correction": "ERA6 (production started Mar 2026, first decades released end-2027) will be 'more than twice as fine as ERA5', ~14 km vs 31 km. The 0.25 deg / 137-level / 1940- description applies to ERA5 only.",
+    "source": "https://climate.copernicus.eu/copernicus-climates-era6-reanalysis-production-starts ; https://confluence.ecmwf.int/display/CKB/ERA5%3A+data+documentation",
+    "severity": "low"
+  },
+  {
+    "slide": 41,
+    "where": "CMIP6 row, Resolution/period column; speaker note 'CMIP6 is ~20+ PB'",
+    "claim": "~20+ PB",
+    "verdict": "nuance",
+    "correction": "ESGF statistics (Lavoie et al. 2026 preprint): 'almost 28 PB' total including replicas, of which ~16 PB are distinct datasets. '~20+ PB' sits between the two; say '~16 PB distinct (~28 PB with replicas)'.",
+    "source": "https://egusphere.copernicus.org/preprints/2026/egusphere-2026-1246/",
+    "severity": "low"
+  },
+  {
+    "slide": 41,
+    "where": "SWOT · Sentinel-3/-6 · PACE · NISAR row, Resolution/period column",
+    "claim": "21-day · 1–2 day · 1–2 day (Feb 2024–) · 12-day (Jul 2025–)",
+    "verdict": "nuance",
+    "correction": "The '1-2 day' revisit applies to Sentinel-3 OLCI/SLSTR; Sentinel-6 Michael Freilich is a reference altimeter on a 10-day repeat orbit. SWOT 21-day, PACE (launched 8 Feb 2024, OCI >200 hyperspectral channels plus 7 SWIR bands) and NISAR (launched 30 Jul 2025, 12-day repeat) confirmed.",
+    "source": "https://www.eoportal.org/satellite-missions/copernicus-sentinel-6 ; https://swot.jpl.nasa.gov/mission/overview/ ; https://pace.oceansciences.org/oci.htm ; https://en.wikipedia.org/wiki/NISAR_(satellite)",
+    "severity": "low"
+  },
+  {
+    "slide": 41,
+    "where": "RAPID · OSNAP · MOVE · SAMBA row, Provider and period columns",
+    "claim": "MOVE provider GEOMAR; SAMBA 2009–",
+    "verdict": "nuance",
+    "correction": "MOVE 'started as a German project in 2000' but is operated by Scripps Institution of Oceanography (Send, Lankhorst). SAMBA: 'parts of the array have been in place since 2009; the full array has been in place since 2014'. RAPID 2004- and OSNAP 2014- confirmed.",
+    "source": "https://usclivar.org/amoc/amoc-time-series ; https://mooring.ucsd.edu/move/",
+    "severity": "low"
+  },
+  {
+    "slide": 42,
+    "where": "AI Weather Quest row; speaker note 'ECMWF/WMO's live weeks-3–6 competition'",
+    "claim": "Weeks 3–6 terciles; IFS extended range; RPSS",
+    "verdict": "corrected",
+    "correction": "The Quest targets weeks 3 and 4 only ('Days 19 to 25 (week 3)' and 'Days 26 to 32 (week 4)'), as global quintile-based probabilistic forecasts at 1.5 deg for 2 m temperature, MSLP and precipitation; scored with a climatology-based RPSS against ECMWF IFS and a dynamical multi-model mean. Competition started Sep 2025. Replace 'Weeks 3–6 terciles' with 'Weeks 3–4 quintiles'.",
+    "source": "https://www.ecmwf.int/en/forecasts/dataset/ai-weather-quest-sub-seasonal-forecasts ; https://www.ecmwf.int/en/about/media-centre/science-blog/2026/ai-weather-quest-2026",
+    "severity": "medium"
+  },
+  {
+    "slide": 42,
+    "where": "IceBench-S2S row, Truth and Metrics columns; speaker note 'IIEE — Ice-edge error metric'",
+    "claim": "Truth: OSI-SAF / reanalysis; metrics: IIEE, RMSE",
+    "verdict": "corrected",
+    "correction": "IceBench-S2S (arXiv 2602.02567, 31 Jan 2026; Fudan / Shanghai AI Lab / CUHK) uses the NSIDC Climate Data Record of passive-microwave SIC (G02202 v4, 25 km, 448x304) as truth, not OSI-SAF or a reanalysis, and reports MSE, RMSE, MAE, NSE, ACC, R2, PSNR and SSIM; IIEE is not used. 180-day daily Arctic SIC horizon confirmed.",
+    "source": "https://arxiv.org/html/2602.02567",
+    "severity": "medium"
+  },
+  {
+    "slide": 42,
+    "where": "OceanForecastBench row, Status column",
+    "claim": "Showed currents unreliable in all models",
+    "verdict": "nuance",
+    "correction": "Confirmed wording: 'the ACC of velocity forecasts is generally below 0.6, which is typically considered unreliable'. Note the models are PSY4 plus four generic DL baselines (ResNet, Swin Transformer, ClimaX, FourCastNet), not GLONET/XiHe/WenHai, so 'all models' means 'all baselines tested'. ~100 million observation locations, 23 depth levels (0.49-643.57 m), EN4/Argo, drifters, CMEMS L3 SLA confirmed.",
+    "source": "https://arxiv.org/html/2511.18732",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "94",
+    "source": "",
+    "severity": "low"
+  }
+]

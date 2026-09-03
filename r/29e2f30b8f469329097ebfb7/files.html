@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Climate prediction landscape — files</title>
+<style>
+:root{--bg:#fff;--fg:#1B2430;--navy:#0B2E4A;--teal:#0B7F9E;--mute:#5B6B7A;--line:#D5DDE3;--card:#F4F7F9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11161c;--fg:#e6ecf2;--navy:#cfe3ef;--teal:#5fc2da;--mute:#9aa9b8;--line:#28323d;--card:#161d25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:16px/1.6 Calibri,Carlito,"Segoe UI",system-ui,sans-serif;
+  padding:48px 24px 72px}
+main{max-width:760px;margin:0 auto}
+h1{font-family:Georgia,Gelasio,serif;font-size:30px;line-height:1.25;color:var(--navy);margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 8px}
+.meta{color:var(--mute);font-size:14px;margin:0 0 34px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h2{font-family:Georgia,Gelasio,serif;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--teal);margin:34px 0 10px}
+dl{margin:0}
+dt{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+dt a{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14.5px;
+  color:var(--navy);text-decoration:none;border-bottom:1px solid var(--line);font-weight:600}
+dt a:hover{border-bottom-color:var(--teal);color:var(--teal)}
+.sz{color:var(--mute);font-size:12.5px;white-space:nowrap;margin-left:auto}
+dd{margin:2px 0 0;color:var(--fg);font-size:14.5px;max-width:64ch}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+  color:var(--mute);font-size:13.5px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;
+  background:var(--card);padding:1px 5px;border-radius:3px}
+</style></head>
+<body><main>
+<h1>The climate-prediction research landscape</h1>
+<p class="sub">A 49-slide survey of what has been tried in climate and ocean prediction, the seven research notes behind it, and everything needed to rebuild both.</p>
+<p class="meta">Compiled 1 September 2026 &middot; fact-checked 2 September 2026 &middot; unlisted</p>
+<h2>Read</h2>
+<dl>
+  <dt><a href="index.html">index.html</a><span class="sz">308 KB</span></dt>
+  <dd>The deck as a web page — geometry-faithful, with collapsible plain-English notes under every slide.</dd>
+  <dt><a href="research-notes.pdf">research-notes.pdf</a><span class="sz">756 KB</span></dt>
+  <dd>The seven research notes as one typeset volume: 89 pages, ~36,000 words, 269 sources.</dd>
+  <dt><a href="deck-with-notes.pdf">deck-with-notes.pdf</a><span class="sz">10.1 MB</span></dt>
+  <dd>98 pages: each slide followed by a full page of its speaker notes.</dd>
+  <dt><a href="deck.pdf">deck.pdf</a><span class="sz">891 KB</span></dt>
+  <dd>The slides alone, as rendered.</dd>
+  <dt><a href="HANDOVER.md">HANDOVER.md</a><span class="sz">17 KB</span></dt>
+  <dd>Orientation for anyone picking this up cold: what exists, how to rebuild it, what was corrected, what is still soft.</dd>
+</dl>
+<h2>Edit and present</h2>
+<dl>
+  <dt><a href="deck.pptx">deck.pptx</a><span class="sz">319 KB</span></dt>
+  <dd>The editable deck. Charts are drawn as shapes, not native OOXML charts, because those are what Google Slides mangles on import.</dd>
+  <dt><a href="deck-fixed-layout.pptx">deck-fixed-layout.pptx</a><span class="sz">5.3 MB</span></dt>
+  <dd>The same deck as one image per slide. Google Slides cannot re-flow a picture, so this is the fallback when fidelity matters more than editability.</dd>
+  <dt><a href="notes.json">notes.json</a><span class="sz">125 KB</span></dt>
+  <dd>The speaker notes as data: per slide a key point, every field-specific term explained, and the points that matter.</dd>
+</dl>
+<h2>Sources</h2>
+<dl>
+  <dt><a href="notes/">notes/</a><span class="sz">8 files</span></dt>
+  <dd>The seven research notes in markdown, plus the running handoff ledger. Browsable and greppable here; the volume is the typeset form of the same text.</dd>
+  <dt><a href="verify/">verify/</a><span class="sz">14 files</span></dt>
+  <dd>The seven fact-check agents&#x27; per-claim findings and summaries — roughly 650 claims checked against primary sources on 2 September 2026.</dd>
+</dl>
+<h2>Rebuild</h2>
+<dl>
+  <dt><a href="src/deck/">src/deck/</a><span class="sz">17 files</span></dt>
+  <dd>pptxgenjs sources and build scripts. Slide content in part1–4.js; palette, layout primitives and notes wiring in helpers.js.</dd>
+  <dt><a href="src/volume/">src/volume/</a><span class="sz">10 files</span></dt>
+  <dd>The LaTeX volume: the markdown-to-LaTeX converter, the master file and the seven chapter fragments.</dd>
+  <dt><a href="source-bundle.tar.gz">source-bundle.tar.gz</a><span class="sz">416 KB</span></dt>
+  <dd>All of the above in one archive, with a README of build commands.</dd>
+  <dt><a href="research-notes-latex.tar.gz">research-notes-latex.tar.gz</a><span class="sz">210 KB</span></dt>
+  <dd>Just the volume&#x27;s LaTeX sources.</dd>
+</dl>
+<footer>
+<p>Every claim was written from a primary source fetched on 1 September 2026 and re-checked on 2 September 2026. Numbers that could not be confirmed at a primary page are tagged <code>[unverified]</code> in place rather than dropped, so you can see where the evidence thins.</p>
+<p>The deck is about a fifth of the notes. What the slides keep is the headline numbers, the comparison tables in reduced form, and the implications for a learned Earth-state representation; what only the notes carry is the sourcing detail, the data inventories and the open-problem lists.</p>
+</footer>
+</main></body></html>

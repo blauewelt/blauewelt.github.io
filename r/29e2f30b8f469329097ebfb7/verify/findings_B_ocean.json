@@ -1,0 +1,326 @@
+[
+  {
+    "slide": 14,
+    "where": "table row GLONET / Prognostic (interior?)",
+    "claim": "T, S, SSH, U, V; 21 levels to ~640 m",
+    "verdict": "corrected",
+    "correction": "GLONET's 21 depth levels span 0.49 m to 5274 m (Table 1 and Sec. 3.2 of the paper: 'Levels deeper than 1245 m, extending to 5274 m, are included to represent the structure of the abyssal ocean'). Replace with 'T, S, SSH, U, V; 21 levels, 0.49–5274 m (full depth, coarsely sampled below 1000 m)'.",
+    "source": "https://arxiv.org/html/2412.05454v3",
+    "severity": "high"
+  },
+  {
+    "slide": 14,
+    "where": "key point",
+    "claim": "none reaches below about 1 500 m",
+    "verdict": "corrected",
+    "correction": "GLONET reaches 5274 m. Reword: 'most stop between ~640 m and 1 500 m; only GLONET (21 levels to 5274 m) samples the abyss, and coarsely'.",
+    "source": "https://arxiv.org/html/2412.05454v3",
+    "severity": "high"
+  },
+  {
+    "slide": 15,
+    "where": "chart bar GLONET",
+    "claim": "640 GLONET",
+    "verdict": "corrected",
+    "correction": "GLONET's deepest prognostic level is 5274 m, not 640 m (643 m is one of its intermediate levels). Bar value should be 5,274 and GLONET moves into the 'full-depth' group with Samudra and GLO12.",
+    "source": "https://arxiv.org/html/2412.05454v3",
+    "severity": "high"
+  },
+  {
+    "slide": 15,
+    "where": "Earth 2 angle card + POINTS bullet 1",
+    "claim": "The interior below ~1 000 m ... is covered only by Samudra-class emulators of a simulator / forecasters trained on GLORYS (0–1 500 m)",
+    "verdict": "corrected",
+    "correction": "GLONET (trained on GLORYS12) has prognostic levels at 1245, 1684, 2225, 3220, 3597, 3992, 4405, 4833 and 5274 m. Reword: 'below ~1 000 m only Samudra-class emulators and GLONET (9 coarse levels) carry prognostic state; none is validated there against observations'.",
+    "source": "https://arxiv.org/html/2412.05454v3",
+    "severity": "high"
+  },
+  {
+    "slide": 14,
+    "where": "table row NeuralOM / Architecture",
+    "claim": "Physics-guided GNN with progressive residual correction, 0.5°, 13 levels",
+    "verdict": "corrected",
+    "correction": "NeuralOM uses 23 depth levels (0.49–643.57 m): 93 ocean channels = 4 variables × 23 levels + SSH, plus 4 atmospheric forcings = 97 channels (matches the README data shape C=97). Replace '13 levels' with '23 levels to 644 m'. Training data is GLORYS12 1993–2017 (val 2018–19, test 2020), so 'GLORYS-class' can be 'GLORYS12'.",
+    "source": "https://arxiv.org/html/2505.21020",
+    "severity": "medium"
+  },
+  {
+    "slide": 14,
+    "where": "table row NeuralOM · HybridOM / Architecture",
+    "claim": "HybridOM ... 0.5°/0.25°, 23 layers",
+    "verdict": "nuance",
+    "correction": "HybridOM uses 23 layers at 0.5° but only 12 layers at 0.25°. Training data is GLORYS12 1993–2020 (not merely 'GLORYS-class').",
+    "source": "https://arxiv.org/html/2602.00598v2",
+    "severity": "low"
+  },
+  {
+    "slide": 14,
+    "where": "table row FuXi-Ocean / Training data and Open",
+    "claim": "GLORYS-class (not stated) ... Not stated",
+    "verdict": "unverified",
+    "correction": "The accessible article text does not name the training reanalysis; the acknowledgements thank 'the HYCOM consortium for providing the HYCOM reanalysis and HYCOM analysis data' and Mercator/Copernicus, AVISO+ and Argo. Suggest 'GLORYS12 / HYCOM (per acknowledgements; Methods not checked)'. Code availability could not be confirmed. Paper licence is CC-BY-4.0.",
+    "source": "https://www.nature.com/articles/s41612-026-01444-2",
+    "severity": "medium"
+  },
+  {
+    "slide": 14,
+    "where": "table row GLONET / Skill vs physics",
+    "claim": "surface currents better than GLO12 and XiHe; SLA better days 5–9",
+    "verdict": "nuance",
+    "correction": "Paper wording: 'GLONET surpasses XIHE in SLA and surface currents, consistently outperforming GLO12 for forecasts ranging from 5 to 9 days' — the 5–9 day window applies to the comparison with GLO12 for both SLA and currents; for drifter currents GLONET 'achieves the highest performance' overall. Safer: 'SLA and surface currents better than XiHe; better than GLO12 at days 5–9'.",
+    "source": "https://arxiv.org/html/2412.05454v3",
+    "severity": "low"
+  },
+  {
+    "slide": 14,
+    "where": "table row WenHai / Architecture",
+    "claim": "Swin-Transformer V2",
+    "verdict": "nuance",
+    "correction": "Confirmed in Methods ('we turn to using Swin-Transformer V2'); main text just says Swin-Transformer. No change needed.",
+    "source": "https://www.nature.com/articles/s41467-025-57389-2",
+    "severity": "low"
+  },
+  {
+    "slide": 14,
+    "where": "table row XiHe / Prognostic",
+    "claim": "T, S, SLA, SST, U, V; 23 levels",
+    "verdict": "unverified",
+    "correction": "The 23-level figure is stated in OceanForecastBench (same NUDT group, 0.49–643.57 m), not confirmed from the XiHe paper text, which only says GLORYS12 has 50 levels. Keep but cite OceanForecastBench.",
+    "source": "https://arxiv.org/html/2511.18732v1",
+    "severity": "low"
+  },
+  {
+    "slide": 14,
+    "where": "table row AIFS surface ocean / Prognostic and Open",
+    "claim": "5 sea-ice fields ... Pre-operational",
+    "verdict": "nuance",
+    "correction": "Paper lists five sea-ice quantities (concentration, albedo, volume, snow volume, velocity) but velocity has zonal and meridional components, i.e. six 2-D fields. 'Pre-operational' is the deck's label; the paper describes a research system (Apr 2026) with no release or operational date.",
+    "source": "https://arxiv.org/html/2604.25559v1",
+    "severity": "low"
+  },
+  {
+    "slide": 14,
+    "where": "note term ORAS6",
+    "claim": "ECMWF's new (June 2026) ocean reanalysis, built partly to train ML models",
+    "verdict": "nuance",
+    "correction": "ECMWF's release (8 Jun 2026) says ORAS6 'has been used to help train ECMWF data-driven models' and underpins ERA6; it was not built for that purpose. Suggest 'released June 2026; already used to train ECMWF's ML models'.",
+    "source": "https://www.ecmwf.int/en/about/media-centre/news/2026/new-oras6-ocean-reanalysis",
+    "severity": "low"
+  },
+  {
+    "slide": 14,
+    "where": "note term CLASS4",
+    "claim": "Mercator's standard way of scoring forecasts against independent observations",
+    "verdict": "nuance",
+    "correction": "Class 4 metrics are the GODAE OceanView / OceanPredict IV-TT community standard used by Mercator (and by XiHe's authors), not Mercator's own. Suggest 'the international (GODAE OceanView) standard, used by Mercator'.",
+    "source": "https://arxiv.org/abs/2402.02995",
+    "severity": "low"
+  },
+  {
+    "slide": 13,
+    "where": "note term OceanBench / OceanForecastBench",
+    "claim": "for the first time, scored ML ocean forecasts against real observations rather than only against the reanalysis they were trained on",
+    "verdict": "nuance",
+    "correction": "XiHe (2024), WenHai (2025) and GLONET (2024–25) had already scored against Argo/drifter/altimetry observations (Class 4) in their own papers. What is new is a common, open, multi-model benchmark. Suggest 'the first open benchmarks that score ML ocean forecasts against real observations on a common footing'.",
+    "source": "https://www.mercator-ocean.eu/ai-oceanbench-launch/",
+    "severity": "low"
+  },
+  {
+    "slide": 13,
+    "where": "subtitle",
+    "claim": "Days-ahead ocean forecasting crossed into operations in 2025",
+    "verdict": "nuance",
+    "correction": "Mercator's 10 Dec 2025 release says GLONET is 'ready for operational deployment' (validated by OceanBench) and runs daily experimental forecasts on EDITO; no operational service date is given. 'Declared ready for operations in 2025' is the safer wording.",
+    "source": "https://www.mercator-ocean.eu/press-release/mercator-ocean-international-makes-ai-ocean-forecasting-operational-with-glonet-validated-by-oceanbench-at-neurips-2025/",
+    "severity": "low"
+  },
+  {
+    "slide": 15,
+    "where": "OceanForecastBench card",
+    "claim": "all skill decays past 7–10 d",
+    "verdict": "nuance",
+    "correction": "The paper says RMSE rises and ACC/CSS fall monotonically with lead time over days 1–10, with PSY4's error growth accelerating beyond ~6–7 days while DL models keep an advantage at 10 days; it gives no 7–10-day cut-off. The 'ACC < 0.6' finding for currents holds across the whole 1–10-day range.",
+    "source": "https://arxiv.org/html/2511.18732v1",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row Obs-only reanalysis template / Architecture",
+    "claim": "42-yr atmospheric reanalysis from observations alone in one day; SST as input only",
+    "verdict": "corrected",
+    "correction": "In AIFS-DOP, SST is a predicted output variable (Table 3), informed by buoy SST observations and satellite radiances used as inputs; it is not 'input only'. Replace with 'SST analysed from buoy and radiance observations; no ocean interior'. 42 years (1981–2022) at ~112 km in one working day is confirmed.",
+    "source": "https://arxiv.org/html/2607.07879v1",
+    "severity": "medium"
+  },
+  {
+    "slide": 16,
+    "where": "table row Sea ice, medium range / System",
+    "claim": "ECMWF / DestinE ML sea ice (Jan 2026) → folded into AIFS surface-ocean",
+    "verdict": "nuance",
+    "correction": "ECMWF describes the DestinE standalone sea-ice model as a parallel 'component-based' approach alongside the joint AIFS surface-ocean model; neither source says the former was folded into the latter. Suggest 'parallel to the joint AIFS surface-ocean model'.",
+    "source": "https://www.ecmwf.int/en/about/media-centre/aifs-blog/2025/representing-ocean-wind-waves-ecmwfs-aifs",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row Sea ice, seasonal / Result",
+    "claim": "Beats SEAS5 at 2–4-month leads",
+    "verdict": "nuance",
+    "correction": "Paper: IceNet outperforms SEAS5 'at lead times of 2 months and beyond' (to 6 months), with the largest gains for Aug–Oct at 2–4 months. Suggest 'beats SEAS5 at leads of 2–6 months'.",
+    "source": "https://www.nature.com/articles/s41467-021-25257-4",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row Waves AIFS v2 / Training data",
+    "claim": "ecWAM hindcast ~9 km",
+    "verdict": "unverified",
+    "correction": "ECMWF sources confirm an ecWAM hindcast forced by ERA5 (1979–2023 in the 2025 blog; 1979–2025 in the AIFS-ocean paper) but do not state its resolution. Drop '~9 km' or mark as assumed. The ~10 % SWH improvement vs IFS 50r1 is confirmed on the AIFS Single v2 implementation page.",
+    "source": "https://confluence.ecmwf.int/display/FCST/Implementation+of+AIFS+Single+v2",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row Waves OceanCastNet · Aurora / Result",
+    "claim": "beats HRES-WAM on 86 % of wave variables",
+    "verdict": "nuance",
+    "correction": "Aurora paper: 'matches or outperforms HRES-WAM on 86% of all wave variables' (and is within 20 % RMSE on 96 %). Use 'matches or beats'.",
+    "source": "https://www.nature.com/articles/s41586-025-09005-y",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row Learned DA 4DVarNet / System and Training data",
+    "claim": "4DVarNet family (Fablet et al., GMD 2023 →) ... OSSE + real altimetry",
+    "verdict": "nuance",
+    "correction": "GMD 16:2119 (2023) is Beauchamp, Febvre, Georgenthum & Fablet, '4DVarNet-SSH', evaluated in an OSSE (NATL60) only. Real-altimetry and multimodal results come from other papers in the family. Suggest 'Beauchamp, Fablet et al.' and note OSSE for the cited paper.",
+    "source": "https://gmd.copernicus.org/articles/16/2119/2023/",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row Learned DA ADAF-Ocean / Result and POINTS bullet 3",
+    "claim": "\"+20 days\" forecast skill ... adds about 20 days of skill",
+    "verdict": "nuance",
+    "correction": "Abstract says 'extends global forecast skill by up to 20 days compared to baselines without assimilation'. Use 'up to 20 days'.",
+    "source": "https://arxiv.org/abs/2511.06041",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row ML inside 4D-Var / Result",
+    "claim": "Operational; removed 48-h latency",
+    "verdict": "nuance",
+    "correction": "NL 177 (Oct 2023) says the scheme was 'intended to become operational with Cycle 49r1'; ECMWF NL 181 confirms the ML-trained sea-ice emissivity model is part of 49r1, implemented Nov 2024. The old latency was '48 to 72 hours'. Cite NL 181 for the operational claim.",
+    "source": "https://www.ecmwf.int/en/newsletter/181/earth-system-science/ifs-upgrade-improves-near-surface-wind-and-temperature",
+    "severity": "low"
+  },
+  {
+    "slide": 16,
+    "where": "table row IceBench-S2S / Training data",
+    "claim": "OSI-SAF / reanalysis",
+    "verdict": "unverified",
+    "correction": "The abstract confirms daily 180-day Arctic SIC forecasting via latent compression + temporal backbones (submitted 31 Jan 2026) but does not name the data source; not verified from the full text.",
+    "source": "https://arxiv.org/abs/2602.02567",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "table row NeuralGCM · LUCIE-3D · Spherical DYffusion / Length shown",
+    "claim": "40-yr AMIP · 100 yr · 100 yr",
+    "verdict": "corrected",
+    "correction": "LUCIE-3D demonstrates 40-year inference without drift; the 100-year runs belong to the 2-D LUCIE (JAMES 2025). Change the middle entry to '40 yr (LUCIE 2-D: 100 yr)'.",
+    "source": "https://arxiv.org/html/2509.02061",
+    "severity": "medium"
+  },
+  {
+    "slide": 17,
+    "where": "table row ACE2-NEMO / Variability & failures",
+    "claim": "ENSO \"unrealistically muted\" (weak Bjerknes feedback); ... prescribed-SST training hides flux-feedback errors",
+    "verdict": "corrected",
+    "correction": "The paper's wording is 'the Niño 3.4 index time series of ACE2-NEMO is extremely muted compared to observations'; 'unrealistically muted' is not a quote. The Bjerknes-feedback diagnosis and post-1980 cooling from an 'implicit overestimation of cloud feedbacks' (downward shortwave) are confirmed. The clause 'prescribed-SST training hides flux-feedback errors' is the deck's interpretation, not stated in the paper; present it unquoted as inference.",
+    "source": "https://arxiv.org/html/2603.28704v1",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "table row Samudra v1 → Samudra 2 / Variability & failures",
+    "claim": "\"deepest layers remain the hardest regime\"",
+    "verdict": "corrected",
+    "correction": "This phrase does not appear in the Samudra 2 paper. It says deep-ocean anomalies are 'extremely small (order 10⁻³ °C)', deep predictions 'remain worse than a simple temporal mean baseline', and 'Salinity remains the most challenging variable'. Remove the quotation marks or quote one of these. The '7–10×' reduction is confirmed ('roughly 10× at intermediate depth and ~7× at deep levels').",
+    "source": "https://arxiv.org/html/2606.02610v2",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "table row Samudra / Open",
+    "claim": "Apache-2.0 / HF",
+    "verdict": "nuance",
+    "correction": "Code repo (m2lines/Samudra) is Apache-2.0; the Samudra v1 weights on Hugging Face are MIT; Samudra 2 weights are CC-BY-4.0. Suggest 'Apache-2.0 code; MIT (v1) / CC-BY-4.0 (v2) weights on HF'.",
+    "source": "https://huggingface.co/M2LInES/Samudra",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "table row ACE2 / Variability & failures",
+    "claim": "ACE2S (Jun 2026) adds stochasticity",
+    "verdict": "nuance",
+    "correction": "ACE2S was introduced in the HiRO-ACE paper (arXiv 2512.18224, 20 Dec 2025) and shipped with the HiRO-ACE code release; the ACE2S-SHiELD-plus model card on Hugging Face was updated 9 Jun 2026. Suggest 'ACE2S (Dec 2025 paper; weights Jun 2026)'.",
+    "source": "https://arxiv.org/abs/2512.18224",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "table row DLESyM · DLESyM-Ocean / System",
+    "claim": "(UW/NVIDIA)",
+    "verdict": "nuance",
+    "correction": "The DLESyM (AGU Advances 2025) author list is UW plus CAS-IAP and Tübingen; NVIDIA is acknowledged for hardware, not an affiliation. DLESyM-Ocean (Aug 2026) does list NVIDIA. Suggest 'UW (+NVIDIA for the ocean paper)'.",
+    "source": "https://arxiv.org/html/2409.16247v1",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "table row cBottle · ArchesClimate / Variability & failures",
+    "claim": "GHG response \"needs further investigation\"",
+    "verdict": "nuance",
+    "correction": "ArchesClimate's wording: 'This idea is explored in Appendix A2 but extensive investigation is left for further work.' Paraphrase without quotation marks. Ocean variables are depth-integrated heat content (0–300/700/2000 m), 20 °C isotherm depth and SST, so '7 ocean vars + OHC' should read '7 ocean vars, incl. OHC (no vertical structure)'; no sea ice.",
+    "source": "https://arxiv.org/html/2509.15942v2",
+    "severity": "low"
+  },
+  {
+    "slide": 17,
+    "where": "note term piControl",
+    "claim": "the climate model with CO₂ fixed at 1850 levels",
+    "verdict": "nuance",
+    "correction": "A piControl run fixes all external forcings (CO₂ and other GHGs, aerosols, ozone, land use, solar) at 1850 conditions, not only CO₂. Suggest 'with all forcings held at 1850 (pre-industrial) conditions'.",
+    "source": "https://arxiv.org/html/2509.12490v2",
+    "severity": "low"
+  },
+  {
+    "slide": 18,
+    "where": "Climate variability card",
+    "claim": "PDO/IPO/AMO skill 1–2 yr (ORCA-DL, ArchesClimate)",
+    "verdict": "corrected",
+    "correction": "ORCA-DL reports PDO/IPO/AMO skill 'at a relatively short time scale of one to two years'. The ArchesClimate paper contains no PDO/IPO/AMO skill assessment; it reports CRPS interchangeability with IPSL-DCPP over 10-yr ensembles. Attribute the 1–2-yr claim to ORCA-DL only.",
+    "source": "https://arxiv.org/html/2405.15412",
+    "severity": "medium"
+  },
+  {
+    "slide": 18,
+    "where": "Climate variability card",
+    "claim": "No ML emulator paper validates AMOC strength or variability",
+    "verdict": "unverified",
+    "correction": "Absence claim. Consistent with the papers checked (ACE2-NEMO mentions AMOC only as an observational-data limitation; Samudra 2, SamudrACE, DLESyM-Ocean report no AMOC diagnostics), but not exhaustively verifiable. Note that ACE2-NEMO's dynamical NEMO ocean could be diagnosed for AMOC even though the paper does not.",
+    "source": "https://arxiv.org/html/2603.28704v1",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "94",
+    "source": "",
+    "severity": "low"
+  }
+]

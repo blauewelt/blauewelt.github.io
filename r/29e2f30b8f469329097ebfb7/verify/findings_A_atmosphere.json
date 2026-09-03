@@ -1,0 +1,281 @@
+[
+  {
+    "slide": 11,
+    "where": "AI Weather Quest card (and slide 12 benchmark row, slide 3 atmosphere cell)",
+    "claim": "RPSS on tercile probabilities of T2m, TP, MSLP at weeks 3–4 and 5–6",
+    "verdict": "corrected",
+    "correction": "The AI Weather Quest evaluates two weekly-mean periods, days 19–25 and days 26–32 (ECMWF calls these three- and four-week lead times, i.e. 'week 3' and 'week 4'), not 'weeks 3–4 and 5–6'. Probabilities for T2m, MSLP and precipitation are submitted as QUINTILES (climatological boundaries at 20/40/60/80 %), not terciles; terciles are used only for the tropical-storm variable. RPSS is computed against climatology, verified on ERA5T.",
+    "source": "https://aiweatherquest.ecmwf.int/submitting-forecasts/ ; https://www.ecmwf.int/en/about/media-centre/science-blog/2026/ai-weather-quest-2026 ; https://www.ecmwf.int/en/newsletter/183/news/ai-weather-quest-advancing-sub-seasonal-forecasting-ai-ml",
+    "severity": "medium"
+  },
+  {
+    "slide": 12,
+    "where": "table row 'AI Weather Quest (ECMWF/WMO 2025–)' and note term 'RPSS, tercile probabilities'",
+    "claim": "Weeks 3–4 and 5–6; T2m, TP, MSLP terciles",
+    "verdict": "corrected",
+    "correction": "Days 19–25 and 26–32 (week-3 and week-4 leads); T2m, TP, MSLP as quintile probabilities; RPSS vs climatology. Note term should read 'RPSS, quintile probabilities: how well a forecast assigns probabilities to five equally likely climatological categories'.",
+    "source": "https://aiweatherquest.ecmwf.int/submitting-forecasts/",
+    "severity": "medium"
+  },
+  {
+    "slide": 6,
+    "where": "note term 'HRES and ENS'",
+    "claim": "HRES is the single high-resolution forecast, ENS the 51-member ensemble",
+    "verdict": "corrected",
+    "correction": "As of 1 Sep 2026 HRES no longer exists as a separate product: since IFS Cycle 48r1 (June 2023) ENS has run at the same 9 km as HRES, and with Cycle 50r1 (12 May 2026) ECMWF stopped running HRES and the ENS control separately — the former HRES is now the 'ENS Control'. Suggested wording: 'HRES — ECMWF's single deterministic 9 km forecast (renamed the ENS control in May 2026); ENS — the 51-member ensemble, also at 9 km.' The historic 'beats HRES' comparisons on slides 7–8 remain valid as stated.",
+    "source": "https://confluence.ecmwf.int/display/FCST/Implementation+of+IFS+Cycle+50r1 ; https://www.ecmwf.int/en/about/media-centre/focus/2024/plans-high-resolution-forecast-hres-and-ensemble-forecast-ens",
+    "severity": "medium"
+  },
+  {
+    "slide": 7,
+    "where": "table row GraphCast, column 'Open / status'",
+    "claim": "CC-BY-4.0",
+    "verdict": "corrected",
+    "correction": "GraphCast model weights are released under CC BY-NC-SA 4.0 (non-commercial, share-alike); only the code is Apache-2.0. Write 'Weights CC BY-NC-SA 4.0; code Apache-2.0'.",
+    "source": "https://github.com/google-deepmind/graphcast",
+    "severity": "medium"
+  },
+  {
+    "slide": 8,
+    "where": "table row GenCast, column 'Open / status'",
+    "claim": "CC-BY-4.0 · Google products",
+    "verdict": "corrected",
+    "correction": "GenCast weights (distributed via the graphcast repository) are CC BY-NC-SA 4.0, not CC-BY-4.0; code Apache-2.0. Only the WeatherNext 2 / FGN release (github.com/google-deepmind/weathernext, 6 Aug 2026) is CC BY 4.0.",
+    "source": "https://github.com/google-deepmind/graphcast ; https://github.com/google-deepmind/weathernext",
+    "severity": "medium"
+  },
+  {
+    "slide": 7,
+    "where": "table row Prithvi WxC · ORBIT, column 'Open / status'",
+    "claim": "Apache-2.0 (HF) · partial",
+    "verdict": "corrected",
+    "correction": "Prithvi WxC weights on Hugging Face are licensed CDLA-Permissive-2.0; the NASA-IMPACT/Prithvi-WxC code repository is MIT. Neither is Apache-2.0.",
+    "source": "https://huggingface.co/ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M ; https://github.com/NASA-IMPACT/Prithvi-WxC",
+    "severity": "low"
+  },
+  {
+    "slide": 6,
+    "where": "big number card 'CC-BY 4.0 — Open weights are the norm (DeepMind, ECMWF, NVIDIA, Microsoft, IBM/NASA)'",
+    "claim": "CC-BY 4.0 / open weights are the norm",
+    "verdict": "nuance",
+    "correction": "Open weights are indeed the norm, but CC-BY-4.0 applies only to ECMWF (AIFS) and DeepMind's WeatherNext 2 release. Others differ: NVIDIA FCN3 Apache-2.0; Microsoft Aurora MIT; IBM/NASA Prithvi WxC CDLA-Permissive-2.0; NeuralGCM weights CC BY-SA 4.0; GraphCast/GenCast and Pangu-Weather weights CC BY-NC-SA 4.0 (non-commercial). Suggest 'Open weights (CC-BY / Apache / MIT) are the norm'.",
+    "source": "https://huggingface.co/ecmwf/aifs-ens-2.0 ; https://huggingface.co/nvidia/fourcastnet3 ; https://huggingface.co/microsoft/aurora ; https://github.com/google-research/neuralgcm ; https://github.com/198808xc/Pangu-Weather",
+    "severity": "low"
+  },
+  {
+    "slide": 10,
+    "where": "table row GraphDOP / AI-DOP, column 'Architecture & inputs'",
+    "claim": "~81 billion obs reports (7 TB)",
+    "verdict": "unverified",
+    "correction": "Neither the GraphDOP preprint (arXiv 2412.15687: trained on 18 years, 2004–2021) nor ECMWF Newsletter 186 gives '81 billion / 7 TB'. The only ECMWF-published volume figure is Newsletter 182 (Jan 2025): 'over 250 billion observations ... some 2.5 TB of data' processed for the AI-DOP dataset (not all used in training). Replace with that figure and citation, or drop the number.",
+    "source": "https://www.ecmwf.int/en/newsletter/182/earth-system-science/update-ai-dop-skilful-weather-forecasts-produced-directly ; https://arxiv.org/html/2412.15687v1",
+    "severity": "medium"
+  },
+  {
+    "slide": 10,
+    "where": "table row GraphDOP / AI-DOP, column 'Headline result'",
+    "claim": "upper air ≈ IFS to 24–36 h, then IFS leads",
+    "verdict": "nuance",
+    "correction": "NL 186 says upper-air scores now match IFS at the 12-hour lead, with IFS retaining the advantage for dynamically sensitive parameters beyond the initial 24–36 h. Suggest 'upper air ≈ IFS at 12 h; IFS leads beyond 24–36 h'.",
+    "source": "https://www.ecmwf.int/en/newsletter/186/earth-system-science/ai-dop-update-medium-range-forecast-scores",
+    "severity": "low"
+  },
+  {
+    "slide": 10,
+    "where": "table row AIFS-DOP ('trained only on 1980–2022 raw obs') and slide 6 card/note ('40 yr of raw observations only')",
+    "claim": "raw observations",
+    "verdict": "nuance",
+    "correction": "The paper describes training on 'a 40-year harmonized dataset of gridded observations, without using NWP reanalysis or model data' (HIRS, MSU/SSM-T2/AMSU/MHS/ATMS radiances, GridSat GEO imagery, SYNOP/buoys/ships, radiosondes, aircraft, AMVs). 'Observation-only' is correct; 'raw' overstates it — the inputs are harmonised, gridded observations. Also the AIFS-DOP evaluation period is Jun 2021–Jun 2022 with training to 2022, so there is partial overlap that the paper handles by hold-out; worth a footnote.",
+    "source": "https://arxiv.org/html/2606.19093",
+    "severity": "low"
+  },
+  {
+    "slide": 10,
+    "where": "table row Aardvark, column 'Headline result'",
+    "claim": "Matches/outperforms GFS at most leads, approaches HRES",
+    "verdict": "nuance",
+    "correction": "Nature abstract wording: global forecasts 'outperform an operational NWP baseline [GFS] for several variables and lead times' and station forecasts are 'skilful for up to ten days ... competing with' post-processed NWP. 'Several', not 'most'. Affiliations (Cambridge / Turing / Microsoft Research / ECMWF) and 1.5°, 5 levels, ~8 % of obs, ~1 s on 4×A100 vs ~1 000 node-h all confirmed.",
+    "source": "https://www.nature.com/articles/s41586-025-08897-0",
+    "severity": "low"
+  },
+  {
+    "slide": 10,
+    "where": "table row 'Learned DA (ocean)' — HealDA",
+    "claim": "NVIDIA HealDA: generative global DA in seconds",
+    "verdict": "unverified",
+    "correction": "HEAL-DA is confirmed as NVIDIA's open Earth-2 global data-assimilation model that produces initial conditions 'in seconds on GPUs instead of hours on supercomputers' (26 Jan 2026). The 'generative' qualifier could not be confirmed from NVIDIA's public pages; say 'ML global DA in seconds'.",
+    "source": "https://huggingface.co/blog/nvidia/earth-2-open-models ; https://research.nvidia.com/labs/climate/tag/data-assimilation",
+    "severity": "low"
+  },
+  {
+    "slide": 7,
+    "where": "subtitle",
+    "claim": "All trained on ERA5 at 0.25°, 6-h steps; all optimise per-pixel error",
+    "verdict": "nuance",
+    "correction": "Contradicted by rows in the same table: Stormer (1.4°), ArchesWeather (1.5°), Prithvi WxC (MERRA-2, 0.5°×0.625°, masked-reconstruction objective), Aurora (multi-source, 0.1° fine-tune), Pangu (1/3/6/24-h models). Suggest 'Mostly trained on ERA5 at 0.25°, 6-h steps; all deterministic (per-pixel loss)'.",
+    "source": "https://arxiv.org/abs/2312.03876 ; https://arxiv.org/abs/2412.12971 ; https://arxiv.org/abs/2409.13598",
+    "severity": "low"
+  },
+  {
+    "slide": 7,
+    "where": "table row Aurora, column 'Training data'",
+    "claim": "ERA5, HRES, GFS, GEFS, CMIP6, MERRA-2, CAMS",
+    "verdict": "nuance",
+    "correction": "Nature paper lists ERA5, HRES forecasts, IFS ensemble forecasts, GFS forecasts, GEFS reforecasts, CMIP6, MERRA-2 and CAMS — IFS ENS is missing from the slide. Parameter count (1.3 B), 48 layers, Perceiver enc/dec, >1 M hours, 92 % / 86 % / 74 % and 10-d / 5-d AQ all confirmed; licence MIT (code and HF weights) confirmed; Aurora 1.5 (9 Jul 2026) with ensembles, hourly output and 26 variables confirmed.",
+    "source": "https://www.nature.com/articles/s41586-025-09005-y ; https://www.microsoft.com/en-us/research/blog/aurora-1-5-extending-open-foundation-models-for-weather-and-earth-system-applications/",
+    "severity": "low"
+  },
+  {
+    "slide": 7,
+    "where": "table row Prithvi WxC · ORBIT, column 'Training data'",
+    "claim": "reanalysis + model data (ORBIT)",
+    "verdict": "unverified",
+    "correction": "The ORBIT abstract (arXiv 2404.14712) gives 113 B params, 49 152 AMD GPUs on Frontier and 684 PFLOPS–1.6 EFLOPS sustained, but does not specify the training data in the abstract; the slide's data description is not confirmed at source.",
+    "source": "https://arxiv.org/abs/2404.14712",
+    "severity": "low"
+  },
+  {
+    "slide": 8,
+    "where": "table row AIFS ENS / AIFS-CRPS, column 'Training data'",
+    "claim": "ERA5 + IFS analyses 2016–24",
+    "verdict": "nuance",
+    "correction": "The npj AI paper (v1 model) trains on ERA5 1979–2017 and fine-tunes on 2016–2023; the operational v2 model card gives ERA5 1979–2022 plus operational/IFS-50r1 analyses 2018–2024. Pick one and label the version. Also the '~1 min per 15-d forecast' is for the O96 configuration on an A100; the N320 configuration takes ~4 min.",
+    "source": "https://www.nature.com/articles/s44387-026-00073-7 ; https://huggingface.co/ecmwf/aifs-ens-2.0",
+    "severity": "low"
+  },
+  {
+    "slide": 8,
+    "where": "table row AIFS Single v1 → v2, column 'Architecture'",
+    "claim": "14 levels",
+    "verdict": "nuance",
+    "correction": "14 pressure levels is v2 (10 hPa added); v1 had 13. Write '13 → 14 levels'.",
+    "source": "https://huggingface.co/ecmwf/aifs-ens-2.0",
+    "severity": "low"
+  },
+  {
+    "slide": 8,
+    "where": "table row NeuralGCM, column 'Open / status'",
+    "claim": "Apache-2.0 (JAX)",
+    "verdict": "nuance",
+    "correction": "Code is Apache-2.0; the trained model weights are CC BY-SA 4.0. Also 'multi-decade AMIP runs stable' should be qualified: 22 of 37 40-year AMIP-style runs completed without instability (Nature 2024).",
+    "source": "https://github.com/google-research/neuralgcm ; https://www.nature.com/articles/s41586-024-07744-y",
+    "severity": "low"
+  },
+  {
+    "slide": 8,
+    "where": "table row FGN / WeatherNext 2, column 'Training data'",
+    "claim": "ERA5 1979–2018 + HRES-fc0 2016–22 fine-tune",
+    "verdict": "nuance",
+    "correction": "Confirmed: ERA5 1979-01-01 to 2018-01-15 pretraining; HRES-fc0 fine-tune on data up to and including 2022 (2022 used as validation), test year 2023. All other numbers in the row (4 models × 14 members, ~180 M params, per-location CRPS, 99.3 %/−10.8 % vs ENS, 99.9 %/−6.5 % vs GenCast, <1 min on one TPU v5p, 8× faster) confirmed verbatim.",
+    "source": "https://arxiv.org/html/2506.10772",
+    "severity": "low"
+  },
+  {
+    "slide": 6,
+    "where": "note term 'FGN (Functional Generative Network)'",
+    "claim": "it makes an ensemble by adding noise to the model's own parameters rather than to the input",
+    "verdict": "nuance",
+    "correction": "Accurate in spirit. Precisely: a 32-dim noise vector z ~ N(0,1) is fed into all of the network's conditional layer-norm layers (i.e. it modulates normalisation parameters, shared across space), and this is combined with a model-ensemble of 4 independently trained networks. Not the raw weights themselves. Also the FGN paper's noun is 'Functional Generative Network' — confirmed.",
+    "source": "https://arxiv.org/html/2506.10772",
+    "severity": "low"
+  },
+  {
+    "slide": 6,
+    "where": "big number card '5–15 %' attribution",
+    "claim": "error reduction of AIFS vs IFS in the medium range (ECMWF forecast-performance report 2025); up to 25 % upper-air CRPS gain for AIFS ENS",
+    "verdict": "nuance",
+    "correction": "'Typically 5–15 %' and 'precipitation ~10 %, equivalent to 0.5–1 forecast day' are from the Forecast Performance 2025 report (NL 187). The 'up to 25 %' upper-air figure is from the AIFS ENS operational article (NL 185), not NL 187; the npj AI paper gives 5–20 %. Both are in the sources line, so attribution only needs to be split.",
+    "source": "https://www.ecmwf.int/en/newsletter/187/news/forecast-performance-2025 ; https://www.ecmwf.int/en/newsletter/185/earth-system-science/aifs-ens-becomes-operational",
+    "severity": "low"
+  },
+  {
+    "slide": 3,
+    "where": "Atmosphere row, 'Multi-decadal – 2100' cell",
+    "claim": "ML emulators (ACE2, NeuralGCM) cannot project CO₂ response",
+    "verdict": "nuance",
+    "correction": "Overstated for ACE2: ACE2 takes CO₂ as a forcing input and the ACE2-SOM slab-ocean variant reproduces the equilibrium response to 2×/4×CO₂ within its training range, though it fails out-of-distribution. Suggest 'cannot be trusted for out-of-distribution CO₂ forcing / no validated 2100 projection'. (Not re-fetched this session; from ACE2 / ACE2-SOM papers — flag for the emulator packet.)",
+    "source": "https://arxiv.org/abs/2411.11268 ; https://arxiv.org/abs/2412.04418",
+    "severity": "low"
+  },
+  {
+    "slide": 11,
+    "where": "'Independent evaluations, 2026' card — Hwang et al.",
+    "claim": "IFS/NeuralGCM/Pangu all reproduce N. Pacific blocking to weeks 3–4, frequencies diverge; useful skill ~2 weeks",
+    "verdict": "nuance",
+    "correction": "Abstract: all three 'reproduced blocking frequency well at 1–2 week lead times', with performance diverging at longer ranges; skilful prediction up to two weeks. Suggest 'reproduce N. Pacific blocking frequency at weeks 1–2, diverge at weeks 3–4; useful skill ~2 weeks'. Publication date 31 Jul 2026 confirmed. Peings et al. (30 Jan 2026; SFNO-HENS + NeuralGCM, hindcasts 2004–2023, comparable skill to ECMWF for N. Pacific circulation and MJO at week 3+) confirmed.",
+    "source": "https://api.crossref.org/works/10.1029/2026JD046695 ; https://api.crossref.org/works/10.1029/2025JD044910",
+    "severity": "low"
+  },
+  {
+    "slide": 11,
+    "where": "table row ORCA-DL, column 'Architecture' and note point 'the only system trained on 20 different climate models'",
+    "claim": "16 layers to 1 000 m; the only system trained on 20 different climate models",
+    "verdict": "unverified",
+    "correction": "16 depth layers, 1°, monthly step, 10-member ensemble, 20 CMIP6 models + SODA/ORAS5, Niño3.4 r = 0.75 at 12 mo, skill to 20 mo, PDO/IPO/AMO 1–2 yr all confirmed. The '1 000 m' bottom depth is in Table S1, which was not retrievable; and 'the only system' is an unverifiable exclusivity claim — say 'trained on 20 CMIP6 models' without 'only'.",
+    "source": "https://arxiv.org/html/2405.15412v2 ; https://www.science.org/doi/10.1126/sciadv.adu2488",
+    "severity": "low"
+  },
+  {
+    "slide": 11,
+    "where": "table row FuXi-ONS, column 'Training data'",
+    "claim": "GLORYS-class",
+    "verdict": "unverified",
+    "correction": "The arXiv abstract (2603.19591) confirms 'first machine-learning ensemble forecasting system for the global ocean', 1°, 5-day steps to 365 d, physically structured perturbations + atmospheric encoding, competitive SST/Niño3.4; it does not name the training reanalysis. Keep 'GLORYS-class' only if confirmed from the full text.",
+    "source": "https://arxiv.org/abs/2603.19591",
+    "severity": "low"
+  },
+  {
+    "slide": 11,
+    "where": "table row 'AI model-analogs (NOAA/CSU)'",
+    "claim": "CMIP6 library; 'In line with operational S2S'",
+    "verdict": "unverified",
+    "correction": "Abstract (arXiv 2506.14022, Landsberg, Newman, Barnes) confirms NN-learned weight masks for analog selection and week 3–4 / month 1–2 leads using 'climate model and reanalysis data', outperforming traditional analogs, climatology and persistence, with better extremes. The quoted phrase 'in line with operational S2S' and 'CMIP6' were not found in the abstract; verify against full text before quoting.",
+    "source": "https://arxiv.org/abs/2506.14022",
+    "severity": "low"
+  },
+  {
+    "slide": 11,
+    "where": "subtitle and note point 'FuXi-S2S and AIFS-SUBS ... 100–200× cheaper'",
+    "claim": "ML S2S models are 100–200× cheaper",
+    "verdict": "unverified",
+    "correction": "AIFS-SUBS '~200× less energy at inference' is confirmed (arXiv 2607.05100). No cost/energy factor for FuXi-S2S was found in the Nature Communications abstract; attribute the 200× only to AIFS-SUBS or verify FuXi-S2S's figure.",
+    "source": "https://arxiv.org/abs/2607.05100 ; https://www.nature.com/articles/s41467-024-50714-1",
+    "severity": "low"
+  },
+  {
+    "slide": 9,
+    "where": "Earth 2 angle card",
+    "claim": "medium-range models carry none of it [slow-component memory] prognostically",
+    "verdict": "nuance",
+    "correction": "Operational AIFS v2 now carries snow cover prognostically and the AIFS surface-ocean extension (Apr 2026) carries SST, SSH and sea-ice concentration in the same latent. Suggest 'operational medium-range models carry almost none of it prognostically (snow cover since AIFS v2; SST/sea ice only in research extensions)'.",
+    "source": "https://www.ecmwf.int/en/about/media-centre/news/2026/ifs-cycle-50r1-aifsv2-live ; https://arxiv.org/html/2604.25559v1",
+    "severity": "low"
+  },
+  {
+    "slide": 5,
+    "where": "note term 'Medium range'",
+    "claim": "Forecasts from about 3 to 15 days ahead",
+    "verdict": "nuance",
+    "correction": "WMO defines medium range as 3–10 days; ECMWF's medium-range products run to day 15. Say 'about 3–10 (ECMWF: to 15) days'.",
+    "source": "https://www.ecmwf.int/en/forecasts/documentation-and-support/medium-range-forecasts",
+    "severity": "low"
+  },
+  {
+    "slide": 3,
+    "where": "note term 'ACC (anomaly correlation)'",
+    "claim": "Below about 0.6 is usually called 'not useful'",
+    "verdict": "nuance",
+    "correction": "Correct as the operational convention (NOAA/ECMWF use ACC = 0.6 as the limit of 'useful' skill for 500 hPa height; 0.8 is often quoted for 'good'). It is a convention, not a theorem, and applies to deterministic pattern skill; MJO skill uses bivariate correlation 0.5. Fine to keep with 'by convention'.",
+    "source": "https://performance.commerce.gov/KPI-NOAA/NOAA-Global-Forecast-System-GFS-500-hPA-Anomaly-Co/cjei-r7v6",
+    "severity": "low"
+  },
+  {
+    "slide": 0,
+    "where": "summary",
+    "claim": "confirmed_count",
+    "verdict": "confirmed",
+    "correction": "118",
+    "source": "",
+    "severity": "low"
+  }
+]
