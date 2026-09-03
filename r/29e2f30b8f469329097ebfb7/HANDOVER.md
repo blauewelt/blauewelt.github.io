@@ -306,6 +306,19 @@ One thing to watch: the paper's Related Work and the survey were fact-checked
 separately and to different standards. The survey's numbers have been through the
 seven-agent pass; the paper's have not.
 
+**Parallel work you do not own.** Two or three sessions share the `blauewelt/earth`
+repo and run the modelling side: the fleet/operator thread, a fleet-watch, and a
+cone-codec thread (experiment **E-069**, a cone-native codec, JAX-ported and not
+yet dispatched as of 3 Sep 2026). Their state is in
+`claude/HANDOVER-2026-09-03.md` and `claude/expectations.md`, and their plans live
+in `ml/plans/` in that repo. **This workstream does not write to `blauewelt/earth`
+and should not start** — if the survey needs to say something about the cone model
+or any other in-house experiment, read their plan first and coordinate, because
+their design is moving and the survey is a snapshot. The reverse also holds: the
+survey's absence claims ("nobody has done X") are the natural framing for that
+work's contribution, so they will get cited, which is another reason §5's
+unverified list matters.
+
 ---
 
 ## 9 · Open, if anyone wants it
