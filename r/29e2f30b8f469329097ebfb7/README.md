@@ -18,6 +18,7 @@ Compiled 1 September 2026, fact-checked 2 September 2026.
 | `verify/` | the seven fact-check agents' per-claim findings (~650 claims) |
 | `src/deck/` · `src/volume/` | build sources for the deck and the LaTeX volume |
 | `source-bundle.tar.gz` | all sources in one archive, with build commands |
+| [`REPRODUCE-PROMPT.md`](REPRODUCE-PROMPT.md) | a one-shot prompt that rebuilds this class of deck from scratch in a fresh session |
 
 Claims that could not be confirmed at a primary page are tagged
 `[unverified]` in place rather than dropped. Negative claims — "nobody has
